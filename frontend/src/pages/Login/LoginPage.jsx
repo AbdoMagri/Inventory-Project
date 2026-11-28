@@ -6,6 +6,7 @@ import Input from "../../components/Input";
 import Button from "../../components/Button";
 import "./login.css";
 
+
 const emptyForm = {
   accountName: "",
   fullName: "",
@@ -13,6 +14,8 @@ const emptyForm = {
   password: "",
   confirmPassword: "",
 };
+
+
 
 export default function LoginPage() {
   const [mode, setMode] = useState("login"); // "login" | "register"
@@ -34,10 +37,17 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (mode === "register" && form.password !== form.confirmPassword) {
-      setError("Passwords do not match");
-      return;
+    
+    if (mode === "register") {
+      if (form.password.length < 8 || form.password.length > 20)
+      {
+        setError("Password Length must be between 8 and 20");
+        return;
+      }
+      if ( form.password !== form.confirmPassword) {
+        setError("Passwords do not match");
+        return;
+      }
     }
 
     setLoading(true);
@@ -45,14 +55,14 @@ export default function LoginPage() {
       if (mode === "register") {
         await createAccount({
           accountName: form.accountName,
-          fullName: form.fullName,
           username: form.username,
           password: form.password,
         });
       }
-      const user = await login(form.username, form.password);
-      signIn(user);
-      navigate("/");
+      const data = await login(form.username, form.password);
+signIn(data);
+navigate("/");
+console.log( "data:" , data)
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -63,7 +73,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <h2>Inventory System</h2>
+        {/* <h2>Inventory System</h2>
 
         <div className="login-tabs">
           <button
@@ -80,7 +90,38 @@ export default function LoginPage() {
           >
             Create account
           </button>
-        </div>
+        </div> */}
+<div className="login-brand">
+  <span className="login-logo">▣</span>
+  <span className="login-brand-name">Inventory</span>
+</div>
+
+<div className="login-head" key={mode}>
+  <h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+  <p>
+    {mode === "login"
+      ? "Sign in to manage your stock and orders."
+      : "Set up your store and start tracking inventory."}
+  </p>
+</div>
+
+<div className="login-tabs" data-mode={mode}>
+  <span className="tab-indicator" />
+  <button
+    type="button"
+    className={mode === "login" ? "tab active" : "tab"}
+    onClick={() => switchMode("login")}
+  >
+    Login
+  </button>
+  <button
+    type="button"
+    className={mode === "register" ? "tab active" : "tab"}
+    onClick={() => switchMode("register")}
+  >
+    Create account
+  </button>
+</div>
 
         <form onSubmit={handleSubmit}>
           {mode === "register" && (
@@ -89,13 +130,6 @@ export default function LoginPage() {
                 label="Account / Store name"
                 name="accountName"
                 value={form.accountName}
-                onChange={handleChange}
-                required
-              />
-              <Input
-                label="Full name"
-                name="fullName"
-                value={form.fullName}
                 onChange={handleChange}
                 required
               />

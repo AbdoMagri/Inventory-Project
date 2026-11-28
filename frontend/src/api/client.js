@@ -1,11 +1,73 @@
 const BASE_URL = "https://localhost:7073/api"; // change to your API port
 
-export async function request(path, options = {}) {
+const ACCESS_KEY = "token";
+const REFRESH_KEY = "refreshToken";
+
+export const tokenStore = {
+  get: () => localStorage.getItem(ACCESS_KEY),
+  getRefresh: () => localStorage.getItem(REFRESH_KEY),
+  set: (access, refresh) => {
+    localStorage.setItem(ACCESS_KEY, access);
+    if (refresh) localStorage.setItem(REFRESH_KEY, refresh);
+  },
+  clear: () => {
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+  },
+};
+let refreshPromise = null; // shared, so parallel 401s trigger only ONE refresh
+
+async function refreshTokens() {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const refreshToken = tokenStore.getRefresh();
+    if (!refreshToken) throw new Error("No refresh token");
+
+    const res = await fetch(`${BASE_URL}/Auth/refresh`, { // use your real endpoint
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!res.ok) throw new Error("Refresh failed");
+
+    const data = await res.json();
+    tokenStore.set(data.token, data.refreshToken);
+    return data.token;
+  })().finally(() => {
+    refreshPromise = null;
+  });
+
+  return refreshPromise;
+}
+
+function forceLogout() {
+  tokenStore.clear();
+  localStorage.removeItem("user");
+  window.location.href = "/login";
+}
+export async function request(path, options = {}, retried = false) {
+  const token = tokenStore.get();
+
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...options.headers,
+    },
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
+
+  if (res.status === 401 && token && !retried) {
+    try {
+      await refreshTokens();
+      return request(path, options, true); // retry once with the new token
+    } catch {
+      forceLogout();
+      throw new Error("Session expired");
+    }
+  }
 
   if (!res.ok) {
     const text = await res.text();

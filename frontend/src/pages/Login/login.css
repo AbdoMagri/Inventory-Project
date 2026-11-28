@@ -1,4 +1,4 @@
-.login-page {
+/* .login-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -27,4 +27,105 @@
   margin-bottom: -2px;
 }
 .tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
-.login-error { color: #dc2626; font-size: 13px; margin-bottom: 12px; }
+.login-error { color: #dc2626; font-size: 13px; margin-bottom: 12px; } */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Brand */
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-6);
+}
+.login-logo {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.login-brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Heading */
+.login-head { margin-bottom: var(--space-5); }
+.login-head h2 { font-size: 20px; letter-spacing: -0.01em; }
+.login-head p { margin-top: var(--space-1); color: var(--muted); }
+
+/* Segmented tabs */
+.login-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: var(--space-5);
+  background: var(--active-bg);
+  border-radius: var(--radius-sm);
+}
+.tab-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 10px) / 2);
+  background: var(--surface);
+  border-radius: 5px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease;
+}
+.login-tabs[data-mode="register"] .tab-indicator {
+  transform: translateX(calc(100% + 4px));
+}
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 7px 10px;
+  background: none;
+  border: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); }
+
+/* Submit + error */
+.login-submit {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 14px;
+  margin-top: var(--space-2);
+}
+.login-error {
+  margin-bottom: var(--space-3);
+  padding: 9px 12px;
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}

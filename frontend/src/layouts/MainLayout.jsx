@@ -1,10 +1,18 @@
 import { Outlet } from "react-router-dom";
+import Sidebar from "./Sidebar";
+import Topbar from "./Topbar";
+import "./layout.css";
 
 export default function MainLayout() {
   return (
-    <div>
-      <h3>Main layout</h3>
-      <Outlet />
+    <div className="app-shell">
+      <Sidebar />
+      <div className="app-main">
+        <Topbar />
+        <main className="app-content">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
