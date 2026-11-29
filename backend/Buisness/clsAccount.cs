@@ -101,5 +101,16 @@ namespace InventoryDB_Business
         {
             return clsAccountData.IsAccountExist(AccountID);
         }
+        public static bool Register(string AccountName, string UserName, string Password,
+    string AccountImagePath, ref int AccountID, ref int UserID)
+        {
+            if (string.IsNullOrWhiteSpace(Password) || Password.Length < 8)
+                throw new ArgumentException("Password must be at least 8 characters.");
+
+            string PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password);
+
+            return clsAccountData.Register(AccountName, AccountImagePath, UserName,
+                PasswordHash, ref AccountID, ref UserID);
+        }
     }
 }

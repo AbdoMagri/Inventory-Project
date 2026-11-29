@@ -156,6 +156,37 @@ namespace InventoryDB_DataAccess
         //    finally { connection.Close(); }
         //    return (rowsAffected > 0);
         //}
+        public static bool Register(string AccountName, string AccountImagePath, string UserName,
+    string PasswordHash, ref int AccountID, ref int UserID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_Register", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountName", AccountName);
+                command.Parameters.AddWithValue("@UserName", UserName);
+                command.Parameters.AddWithValue("@PasswordHash", PasswordHash);
+                command.Parameters.AddWithValue("@AccountImagePath",
+                    string.IsNullOrEmpty(AccountImagePath) ? (object)DBNull.Value : AccountImagePath);
+
+                SqlParameter accountIDParam = new SqlParameter("@AccountID", SqlDbType.Int);
+                accountIDParam.Direction = ParameterDirection.Output;
+                command.Parameters.Add(accountIDParam);
+
+                SqlParameter userIDParam = new SqlParameter("@UserID", SqlDbType.Int);
+                userIDParam.Direction = ParameterDirection.Output;
+                command.Parameters.Add(userIDParam);
+
+                connection.Open();
+                command.ExecuteNonQuery();
+
+                AccountID = (int)accountIDParam.Value;
+                UserID = (int)userIDParam.Value;
+            }
+
+            return true;   // the procedure throws if it fails
+        }
 
         public static bool IsAccountExist(int AccountID)
         {

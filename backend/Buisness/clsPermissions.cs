@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InventoryDB_Business
 {
@@ -42,6 +43,19 @@ namespace InventoryDB_Business
         {
             enRole Role = (enRole)RoleID;
             return _Map.ContainsKey(Role) && _Map[Role].Contains(Permission);
+        }
+        public static string[] GetPermissions(int RoleID)
+        {
+            enRole Role = (enRole)RoleID;
+
+            if (_Map.TryGetValue(Role, out var Permissions))
+            {
+                return Permissions
+                    .Select(p => p.ToString())
+                    .ToArray();
+            }
+
+            return Array.Empty<string>();
         }
     }
 }

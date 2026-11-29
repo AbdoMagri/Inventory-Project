@@ -17,3 +17,6 @@ dist/
 
 # Environment variables
 .env
+
+# txt
+.txt

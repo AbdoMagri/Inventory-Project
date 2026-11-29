@@ -24,14 +24,16 @@
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using StackExchange.Redis;
 using System.Text;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
 // ===============================
 // JWT Authentication Configuration
 // ===============================
@@ -40,40 +42,28 @@ var builder = WebApplication.CreateBuilder(args);
 // Register authentication services in the dependency injection container.
 // JwtBearerDefaults.AuthenticationScheme tells ASP.NET Core that
 // JWT Bearer authentication will be the default authentication method.
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.AddAuthentication(
+    JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // TokenValidationParameters define how incoming JWTs will be validated.
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            // Ensures the token was issued by a trusted issuer.
             ValidateIssuer = true,
-
-
-            // Ensures the token is intended for this API (audience check).
             ValidateAudience = true,
-
-
-            // Ensures the token has not expired.
             ValidateLifetime = true,
-
-
-            // Ensures the token signature is valid and was signed by the API.
             ValidateIssuerSigningKey = true,
 
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
 
-            // The expected issuer value (must match the issuer used when creating the JWT).
-            ValidIssuer = "InventoryAPI",
+            ValidAudience = builder.Configuration["Jwt:Audience"],
 
-
-            // The expected audience value (must match the audience used when creating the JWT).
-            ValidAudience = "InventoryAPIUsers",
-
-
-            // The secret key used to validate the JWT signature.
-            // This must be the same key used when generating the token.
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("THIS_IS_A_VERY_SECRET_KEY_123456"))
+                Encoding.UTF8.GetBytes(
+                    builder.Configuration["Jwt:Key"]!
+                )
+            ),
+
+            ClockSkew = TimeSpan.Zero
         };
     });
 
@@ -185,7 +175,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "https://localhost:7217",
-                "http://localhost:5215"
+                "http://localhost:5215",
+                "http://localhost:5173"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();

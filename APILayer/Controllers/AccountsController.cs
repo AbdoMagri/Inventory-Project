@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
+
+
+
 namespace InventoryAPI.Controllers
 {
     [Authorize]
@@ -25,7 +28,7 @@ namespace InventoryAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<clsAccountData.AccountDTO>> GetAccountById(int id, [FromServices] IAuthorizationService authorizationService)
         {
-            
+
             if (id < 1)
                 return BadRequest($"Not accepted ID {id}");
 
@@ -50,21 +53,21 @@ namespace InventoryAPI.Controllers
             return Ok(Account.DTO);
         }
 
-        [HttpPost(Name = "AddAccount")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public ActionResult<clsAccountData.AccountDTO> AddAccount(clsAccountData.AccountDTO newAccountDTO)
-        {
-            if (newAccountDTO == null || string.IsNullOrWhiteSpace(newAccountDTO.Name))
-                return BadRequest("Invalid Account Data");
+        //[HttpPost(Name = "AddAccount")]
+        //[ProducesResponseType(StatusCodes.Status201Created)]
+        //[ProducesResponseType(StatusCodes.Status400BadRequest)]
+        //public ActionResult<clsAccountData.AccountDTO> AddAccount(clsAccountData.AccountDTO newAccountDTO)
+        //{
+        //    if (newAccountDTO == null || string.IsNullOrWhiteSpace(newAccountDTO.Name))
+        //        return BadRequest("Invalid Account Data");
 
-            clsAccount Account = new clsAccount(newAccountDTO);
-            if (!Account.Save())
-                return BadRequest("Failed to save the account.");
+        //    clsAccount Account = new clsAccount(newAccountDTO);
+        //    if (!Account.Save())
+        //        return BadRequest("Failed to save the account.");
 
-            newAccountDTO.AccountID = Account.AccountID;
-            return CreatedAtRoute("GetAccountByID", new { id = newAccountDTO.AccountID }, newAccountDTO);
-        }
+        //    newAccountDTO.AccountID = Account.AccountID;
+        //    return CreatedAtRoute("GetAccountByID", new { id = newAccountDTO.AccountID }, newAccountDTO);
+        //}
 
         [Authorize(Roles = "Admin")]
         [HttpPut("{id:int}", Name = "UpdateAccount")]
@@ -103,5 +106,7 @@ namespace InventoryAPI.Controllers
         //    else
         //        return NotFound("Account Not found");
         //}
+
+
     }
 }
