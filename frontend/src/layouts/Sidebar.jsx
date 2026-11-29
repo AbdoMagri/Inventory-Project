@@ -5,8 +5,10 @@ import { navSections } from "./navItems";
 export default function Sidebar() {
   const { user, signOut } = Auth();
 
-  const can = (item) =>
-    !item.permission || user.permissions?.includes(item.permission);
+  const can = (item) => {
+  if (!item.permission) return true;
+  return [].concat(item.permission).some((p) => user.permissions?.includes(p));
+};
 
   const initials = (user.fullName || user.username || "?")
     .split(" ")

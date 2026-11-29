@@ -59,7 +59,12 @@ export default function LoginPage() {
           password: form.password,
         });
       }
-      const data = await login(form.username, form.password);
+      let data ;
+      try{
+        data = await login(form.username, form.password);}
+        catch {
+throw new Error("Can't reach the server. Check your connection and try again.");
+        }
 signIn(data);
 navigate("/");
 console.log( "data:" , data)

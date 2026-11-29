@@ -20,13 +20,25 @@ export default function AppRoutes() {
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
 <Route path="dashboard" element={<ComingSoon title="Overview" />} />
-<Route path="products" element={<ProductsPage />} />
-<Route path="sales" element={<ComingSoon title="Sales" />} />
+<Route path="products" element={
+  <ProtectedRoute permission="ManageProducts"><ProductsPage /></ProtectedRoute>
+} />
+<Route path="sales" element={
+  <ProtectedRoute permission={["MakeSale", "ViewAllSales"]}><ComingSoon title="Sales" /></ProtectedRoute>
+} />
+<Route path="stock-log" element={
+  <ProtectedRoute permission="ViewStockLog"><ComingSoon title="Stock log" /></ProtectedRoute>
+} />
+<Route path="customers" element={
+  <ProtectedRoute permission="ManageCustomers"><ComingSoon title="Customers" /></ProtectedRoute>
+} />
+<Route path="settings" element={
+  <ProtectedRoute permission="EditAccount"><ComingSoon title="Settings" /></ProtectedRoute>
+} />
 <Route path="purchases" element={<ComingSoon title="Purchases" />} />
 <Route path="categories" element={<ComingSoon title="Categories" />} />
 <Route path="suppliers" element={<ComingSoon title="Suppliers" />} />
 <Route path="users" element={<ComingSoon title="Users" />} />
-<Route path="settings" element={<ComingSoon title="Settings" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

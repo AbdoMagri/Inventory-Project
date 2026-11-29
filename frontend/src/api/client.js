@@ -15,25 +15,41 @@ export const tokenStore = {
     localStorage.removeItem(REFRESH_KEY);
   },
 };
-let refreshPromise = null; // shared, so parallel 401s trigger only ONE refresh
+let refreshPromise = null;
 
-async function refreshTokens() {
+export const getExp = (token) => {
+  try {
+    return JSON.parse(atob(token.split(".")[1])).exp * 1000;
+  } catch {
+    return 0;
+  }
+};
+
+export async function refreshTokens() {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
     const refreshToken = tokenStore.getRefresh();
-    if (!refreshToken) throw new Error("No refresh token");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const userName = user.udto.userName;
+    console.log("username:"+ userName);
+    console.log("refreshToken" + refreshToken);
+    if (!refreshToken || !userName) throw new Error("No session");
 
-    const res = await fetch(`${BASE_URL}/Auth/refresh`, { // use your real endpoint
+    const res = await fetch(`${BASE_URL}/Auth/refresh`, {
+      // use your real endpoint
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, userName }),
     });
-    if (!res.ok) throw new Error("Refresh failed");
+    if (!res.ok) {
+      console.error("Refresh failed:", res.status, await res.text());
+      throw new Error("Refresh failed");
+    }
 
     const data = await res.json();
-    tokenStore.set(data.token, data.refreshToken);
-    return data.token;
+    tokenStore.set(data.accessToken, data.refreshToken);
+    return data.accessToken;
   })().finally(() => {
     refreshPromise = null;
   });
@@ -42,12 +58,25 @@ async function refreshTokens() {
 }
 
 function forceLogout() {
+  console.trace("forceLogout called");
   tokenStore.clear();
   localStorage.removeItem("user");
   window.location.href = "/login";
 }
 export async function request(path, options = {}, retried = false) {
-  const token = tokenStore.get();
+  let token = tokenStore.get();
+
+  if (token && getExp(token) - Date.now() < 30_000) {
+    try {
+      token = await refreshTokens();
+      console.error("here when signout3");
+    } catch (e) {
+      console.error("Logout reason:", e);
+      forceLogout();
+      console.log("here when signout4");
+      throw new Error("Session expired", e);
+    }
+  }
 
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
@@ -60,19 +89,24 @@ export async function request(path, options = {}, retried = false) {
   });
 
   if (res.status === 401 && token && !retried) {
-    try {
-      await refreshTokens();
-      return request(path, options, true); // retry once with the new token
-    } catch {
-      forceLogout();
-      throw new Error("Session expired");
+  try {
+    if (tokenStore.get() === token) {
+      await refreshTokens();   // nobody refreshed yet
     }
+    return request(path, options, true); // retry with whatever token is stored now
+  } catch (e) {
+    console.error("Logout reason:", e);
+    forceLogout();
+    throw new Error("Session expired", e);
   }
+}
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `Request failed: ${res.status}`);
-  }
+  console.error("Refresh failed:", res.status, await res.text());
+  const err = new Error("Refresh failed");
+  err.rejected = res.status === 400 || res.status === 401;
+  throw err;
+}
 
   return res.status === 204 ? null : res.json();
 }
