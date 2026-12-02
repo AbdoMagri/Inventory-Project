@@ -9,16 +9,12 @@ namespace InventoryAPI.Controllers
     [Authorize(Roles = "Admin,Manager,Cashier")]
     [Route("api/Customers")]
     [ApiController]
-    public class CustomersController : ControllerBase
+    public class CustomersController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllCustomers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsCustomerData.CustomerDTO>> GetAllCustomers(int AccountID)
+        public ActionResult<IEnumerable<clsCustomerData.CustomerDTO>> GetAllCustomers()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
             return Ok(clsCustomer.GetAllCustomers(AccountID));
         }
 

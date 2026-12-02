@@ -35,6 +35,28 @@ namespace InventoryDB_DataAccess
             finally { connection.Close(); }
             return isFound;
         }
+        public static bool GetUnitInfoByName(string Name, ref int UnitID)
+        {
+            bool isFound = false;
+            SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
+            string query = "SELECT * FROM Units WHERE Name = @Name";
+            SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Name", Name);
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.Read())
+                {
+                    isFound = true;
+                    UnitID = (int)reader["UnitID"];
+                }
+                reader.Close();
+            }
+            catch (Exception){ isFound = false; }
+            finally { connection.Close(); }
+            return isFound;
+        }
 
         public static int AddNewUnit(string Name)
         {

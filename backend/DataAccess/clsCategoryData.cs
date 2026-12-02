@@ -8,12 +8,11 @@ namespace InventoryDB_DataAccess
     {
         public class CategoryDTO
         {
-            public CategoryDTO(int categoryID, int accountID, string name)
+            public CategoryDTO(int categoryID, string name)
             {
-                CategoryID = categoryID; AccountID = accountID; Name = name;
+                CategoryID = categoryID; Name = name;
             }
             public int CategoryID { get; set; }
-            public int AccountID { get; set; }
             public string Name { get; set; }
         }
         public static bool GetCategoryInfoByID(int CategoryID, ref int AccountID, ref string Name)
@@ -32,6 +31,29 @@ namespace InventoryDB_DataAccess
                     isFound = true;
                     AccountID = (int)reader["AccountID"];
                     Name = (string)reader["Name"];
+                }
+                reader.Close();
+            }
+            catch (Exception){ isFound = false; }
+            finally { connection.Close(); }
+            return isFound;
+        }
+        public static bool GetCategoryInfoByName(string Name, ref int AccountID, ref int CategoryID)
+        {
+            bool isFound = false;
+            SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
+            string query = "SELECT * FROM Categories WHERE Name = @Name";
+            SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Name", Name);
+            try
+            {
+                connection.Open();
+                SqlDataReader reader = command.ExecuteReader();
+                if (reader.Read())
+                {
+                    isFound = true;
+                    AccountID = (int)reader["AccountID"];
+                    CategoryID = (int)reader["CategoryID"];
                 }
                 reader.Close();
             }
@@ -103,7 +125,6 @@ namespace InventoryDB_DataAccess
                 {
                     categories.Add(new CategoryDTO(
                         (int)reader["CategoryID"],
-                        AccountID,
                         reader["Name"].ToString() ?? ""
                     ));
                 }

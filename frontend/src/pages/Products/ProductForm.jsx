@@ -9,11 +9,12 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
   const [form, setForm] = useState({
     name: product?.name ?? "",
     sku: product?.sku ?? "",
-    categoryId: product?.categoryId ?? "",
-    unitId: product?.unitId ?? "",
+    categoryName: product?.categoryName ?? "",
+    unitName: product?.unitName ?? "",
     costPrice: product?.costPrice ?? "",
     sellPrice: product?.sellPrice ?? "",
     minStock: product?.minStock ?? 0,
+    quantity: product?.quantity ?? 0,
     isActive: product?.isActive ?? true,
   });
   const [categories, setCategories] = useState([]);
@@ -33,11 +34,10 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
     e.preventDefault();
     onSubmit({
       ...form,
-      categoryId: Number(form.categoryId),
-      unitId: Number(form.unitId),
       costPrice: Number(form.costPrice),
       sellPrice: Number(form.sellPrice),
       minStock: Number(form.minStock),
+      imagePath: ""
     });
   };
 
@@ -60,21 +60,21 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
       <div className="form-row">
         <Select
           label="Category"
-          name="categoryId"
-          value={form.categoryId}
+          name="categoryName"
+          value={form.categoryName}
           onChange={handleChange}
           options={categories}
-          valueKey="categoryID"
+          valueKey="name"
           labelKey="name"
           required
         />
         <Select
           label="Unit"
-          name="unitId"
-          value={form.unitId}
+          name="unitName"
+          value={form.unitName}
           onChange={handleChange}
           options={units}
-          valueKey="unitID"
+          valueKey="name"
           labelKey="name"
           required
         />
@@ -107,6 +107,15 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
         type="number"
         min="0"
         value={form.minStock}
+        onChange={handleChange}
+        required
+      />
+      <Input
+        label="Quantity"
+        name="quantity"
+        type="number"
+        min="0"
+        value={form.quantity}
         onChange={handleChange}
         required
       />

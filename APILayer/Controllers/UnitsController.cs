@@ -9,7 +9,7 @@ namespace InventoryAPI.Controllers
     [Authorize(Roles = "Admin,Manager,Storekeeper")]
     [Route("api/Units")]
     [ApiController]
-    public class UnitsController : ControllerBase
+    public class UnitsController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllUnits")]
         [ProducesResponseType(StatusCodes.Status200OK)]

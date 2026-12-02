@@ -3,7 +3,11 @@ import ProtectedRoute from "./ProtectedRoute";
 import LoginPage from "../pages/Login/LoginPage";
 import MainLayout from "../layouts/MainLayout";
 import ProductsPage from "../pages/Products/ProductsPage";
+import CategoriesPage from "../pages/Categories/CategoriesPage";
+import UnitsPage from "../pages/Units/UnitsPage";
 import ComingSoon from "../components/ComingSoon";
+import SuppliersPage from "../pages/Suppliers/SuppliersPage";
+import CustomersPage from "../pages/Customers/CustomersPage";
 
 export default function AppRoutes() {
   return (
@@ -30,14 +34,21 @@ export default function AppRoutes() {
   <ProtectedRoute permission="ViewStockLog"><ComingSoon title="Stock log" /></ProtectedRoute>
 } />
 <Route path="customers" element={
-  <ProtectedRoute permission="ManageCustomers"><ComingSoon title="Customers" /></ProtectedRoute>
+  <ProtectedRoute permission="ManageCustomers"><CustomersPage /></ProtectedRoute>
 } />
 <Route path="settings" element={
   <ProtectedRoute permission="EditAccount"><ComingSoon title="Settings" /></ProtectedRoute>
 } />
 <Route path="purchases" element={<ComingSoon title="Purchases" />} />
-<Route path="categories" element={<ComingSoon title="Categories" />} />
-<Route path="suppliers" element={<ComingSoon title="Suppliers" />} />
+<Route path="categories" element={
+  <ProtectedRoute permission="ManageCategories"><CategoriesPage /></ProtectedRoute>
+} />
+<Route path="units" element={
+  <ProtectedRoute permission="ManageUnites"><UnitsPage /></ProtectedRoute>
+} />
+<Route path="suppliers" element={
+  <ProtectedRoute permission="ManageSuppliers"><SuppliersPage /></ProtectedRoute>
+} />
 <Route path="users" element={<ComingSoon title="Users" />} />
       </Route>
 

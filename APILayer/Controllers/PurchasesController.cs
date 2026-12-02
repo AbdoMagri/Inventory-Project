@@ -10,18 +10,13 @@ namespace InventoryAPI.Controllers
     [Authorize(Roles = "Admin,Manager,Storekeeper")]
     [Route("api/Purchases")]
     [ApiController]
-    public class PurchasesController : ControllerBase
+    public class PurchasesController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllPurchases")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public ActionResult<IEnumerable<clsPurchaseData.PurchaseDTO>> GetAllPurchases(
-    int AccountID)
+        public ActionResult<IEnumerable<clsPurchaseData.PurchaseDTO>> GetAllPurchases()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
 
             return Ok(clsPurchase.GetAllPurchases(AccountID));
         }

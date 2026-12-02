@@ -9,16 +9,12 @@ namespace InventoryAPI.Controllers
     [Authorize(Roles = "Admin,Manager,Storekeeper")]
     [Route("api/Products")]
     [ApiController]
-    public class ProductsController : ControllerBase
+    public class ProductsController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllProducts")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsProductData.ProductDTO>> GetAllProducts(int AccountID)
+        public ActionResult<IEnumerable<clsProductData.ProductDTO>> GetAllProducts()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
             return Ok(clsProduct.GetAllProducts(AccountID));
         }
 
@@ -63,12 +59,12 @@ namespace InventoryAPI.Controllers
         }
 
 
-        [HttpPost("{AccountID}", Name = "AddProduct")]
+        [HttpPost("AddProduct", Name = "AddProduct")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public ActionResult<clsProductData.ProductDTO> AddProduct(
-             clsProductData.ProductDTO newProductDTO, int AccountID)
+             clsProductData.ProductDTO newProductDTO)
         {
             if (newProductDTO == null ||
                 string.IsNullOrWhiteSpace(newProductDTO.Name) ||
@@ -77,9 +73,6 @@ namespace InventoryAPI.Controllers
                 return BadRequest("Invalid Product Data.");
             }
 
-            if (AccountID <= 0)
-                return BadRequest("Invalid AccountID.");
-
             if (clsProduct.isSKUExist(AccountID, newProductDTO.SKU))
                 return Conflict("SKU already exists.");
 
@@ -87,8 +80,8 @@ namespace InventoryAPI.Controllers
             var productDTO = new clsProductData.ProductDTO(
     0, // ProductID: new product
     AccountID,
-    newProductDTO.CategoryID,
-    newProductDTO.UnitID,
+    newProductDTO.CategoryName,
+    newProductDTO.UnitName,
     newProductDTO.Name,
     newProductDTO.SKU,
     newProductDTO.CostPrice,
@@ -130,8 +123,8 @@ namespace InventoryAPI.Controllers
             if (updatedProduct.SKU != Product.SKU && clsProduct.isSKUExist(Product.AccountID, updatedProduct.SKU))
                 return Conflict("SKU already exists.");
 
-            Product.CategoryID = updatedProduct.CategoryID;
-            Product.UnitID = updatedProduct.UnitID;
+            Product.CategoryID = clsCategory.Find(updatedProduct.CategoryName).CategoryID;
+            Product.UnitID = clsUnit.Find(updatedProduct.UnitName).UnitID;
             Product.Name = updatedProduct.Name;
             Product.SKU = updatedProduct.SKU;
             Product.CostPrice = updatedProduct.CostPrice;
@@ -146,19 +139,19 @@ namespace InventoryAPI.Controllers
             return Ok(Product.DTO);
         }
 
-        [HttpDelete("{id:int}", Name = "DeleteProduct")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult DeleteProduct(int AccountID, int id)
-        {
-            if (id < 1)
-                return BadRequest("Invalid Product Data");
+        //[HttpDelete("{id:int}", Name = "DeleteProduct")]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
+        //[ProducesResponseType(StatusCodes.Status400BadRequest)]
+        //[ProducesResponseType(StatusCodes.Status404NotFound)]
+        //public ActionResult DeleteProduct(int AccountID, int id)
+        //{
+        //    if (id < 1)
+        //        return BadRequest("Invalid Product Data");
 
-            if (clsProduct.DeleteProduct(id))
-                return Ok("Product has been deleted");
-            else
-                return NotFound("Product Not found");
-        }
+        //    if (clsProduct.DeleteProduct(id))
+        //        return Ok("Product has been deleted");
+        //    else
+        //        return NotFound("Product Not found");
+        //}
     }
 }

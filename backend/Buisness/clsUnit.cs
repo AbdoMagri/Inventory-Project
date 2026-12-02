@@ -55,6 +55,15 @@ namespace InventoryDB_Business
             else
                 return null;
         }
+        public static clsUnit Find(string Name)
+        {
+            int UnitID = -1;
+
+            if (clsUnitData.GetUnitInfoByName(Name, ref UnitID))
+                return new clsUnit(UnitID, Name);
+            else
+                return null;
+        }
 
         public bool Save()
         {

@@ -13,6 +13,7 @@ export const navSections = [
     label: "Manage",
     items: [
       { to: "/categories", label: "Categories", icon: "☰", permission: "ManageCategories" },
+      { to: "/units", label: "Units", icon: "☰", permission: "ManageUnits" },
       { to: "/suppliers", label: "Suppliers", icon: "⛟", permission: "ManageSuppliers" },
       { to: "/customers", label: "Customers", icon: "☻", permission: "ManageCustomers" },
       { to: "/users", label: "Users", icon: "☺", permission: "ManageUsers" },

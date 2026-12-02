@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Auth } from "../../context/AuthContext";
-import { getProducts, addProduct, updateProduct, deleteProduct } from "../../api/productsApi";
+import { getProducts, addProduct, updateProduct, deactivateProduct } from "../../api/productsApi";
 import Card from "../../components/Card";
 import Table from "../../components/Table";
 import Button from "../../components/Button";
@@ -38,7 +38,7 @@ export default function ProductsPage() {
   const [tab, setTab] = useState("all");
 
   const [editing, setEditing] = useState(null);   // product | {} (new) | null
-  const [deleting, setDeleting] = useState(null); // product | null
+  const [deactivating, setDeactivating] = useState(null); // product | null
   const [saving, setSaving] = useState(false);
 
   const load = () => {
@@ -77,10 +77,10 @@ export default function ProductsPage() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDeactivate = async () => {
     try {
-      await deleteProduct(deleting.id);
-      setDeleting(null);
+      await deactivateProduct(deactivating.id);
+      setDeactivating(null);
       load();
     } catch (e) {
       alert(e.message);
@@ -126,7 +126,7 @@ export default function ProductsPage() {
       can("ManageProducts") && (
         <div className="row-actions">
           <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setDeleting(r)}>Delete</Button>
+          <Button size="sm" variant="outline" onClick={() => setDeactivating(r)}>deactivate</Button>
         </div>
       ),
   },
@@ -194,11 +194,11 @@ export default function ProductsPage() {
       </Modal>
 
       <ConfirmDialog
-        open={!!deleting}
-        title="Delete product"
-        message={`Delete "${deleting?.name}"? This can't be undone.`}
-        onConfirm={handleDelete}
-        onCancel={() => setDeleting(null)}
+        open={!!deactivating}
+        title="deactivate product"
+        message={`deactivate "${deactivating?.name}"? This can't be undone.`}
+        onConfirm={handleDeactivate}
+        onCancel={() => setDeactivating(null)}
       />
     </div>
   );

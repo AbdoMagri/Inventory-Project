@@ -6,8 +6,12 @@ export default function ConfirmDialog({ open, message, onConfirm, onCancel }) {
     <Modal open={open} title="Confirm" onClose={onCancel}>
       <p>{message}</p>
       <div className="dialog-actions">
-        <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-        <Button variant="danger" onClick={onConfirm}>Delete</Button>
+        <Button variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button variant="danger" onClick={onConfirm}>
+          deactivate
+        </Button>
       </div>
     </Modal>
   );

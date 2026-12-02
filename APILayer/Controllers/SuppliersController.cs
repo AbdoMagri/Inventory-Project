@@ -10,16 +10,13 @@ namespace InventoryAPI.Controllers
     [Authorize(Roles = "Admin,Manager,Storekeeper")]
     [Route("api/Suppliers")]
     [ApiController]
-    public class SuppliersController : ControllerBase
+    public class SuppliersController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllSuppliers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsSupplierData.SupplierDTO>> GetAllSuppliers(int AccountID)
+        public ActionResult<IEnumerable<clsSupplierData.SupplierDTO>> GetAllSuppliers()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
+
             return Ok(clsSupplier.GetAllSuppliers(AccountID));
         }
 
@@ -84,34 +81,34 @@ namespace InventoryAPI.Controllers
             return Ok(Supplier.DTO);
         }
 
-        [HttpDelete("{AccountID:int}/{id:int}", Name = "DeleteSupplier")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult DeleteSupplier(int AccountID, int id)
-        {
-            if (id < 1)
-                return BadRequest("Invalid Supplier Data");
+        //[HttpDelete("{AccountID:int}/{id:int}", Name = "DeleteSupplier")]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
+        //[ProducesResponseType(StatusCodes.Status400BadRequest)]
+        //[ProducesResponseType(StatusCodes.Status404NotFound)]
+        //public ActionResult DeleteSupplier(int AccountID, int id)
+        //{
+        //    if (id < 1)
+        //        return BadRequest("Invalid Supplier Data");
 
-            try
-            {
-                if (clsSupplier.DeleteSupplier(AccountID, id))
-                    return Ok("Supplier has been deleted");
-            }
-            catch (SqlException ex) when (ex.Number == 50041)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (SqlException ex) when (ex.Number == 50042)
-            {
-                return Conflict(ex.Message);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "Could not delete supplier");
-            }
+        //    try
+        //    {
+        //        if (clsSupplier.DeleteSupplier(AccountID, id))
+        //            return Ok("Supplier has been deleted");
+        //    }
+        //    catch (SqlException ex) when (ex.Number == 50041)
+        //    {
+        //        return NotFound(ex.Message);
+        //    }
+        //    catch (SqlException ex) when (ex.Number == 50042)
+        //    {
+        //        return Conflict(ex.Message);
+        //    }
+        //    catch (Exception)
+        //    {
+        //        return StatusCode(500, "Could not delete supplier");
+        //    }
 
-            return BadRequest("Could not delete supplier");
-        }
+        //    return BadRequest("Could not delete supplier");
+        //}
     }
 }

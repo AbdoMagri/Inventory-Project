@@ -61,10 +61,10 @@ namespace InventoryDB_Business
         {
             this.ProductID = DTO.ProductID;
             this.AccountID = DTO.AccountID;
-            this.CategoryID = DTO.CategoryID;
-            this.CategoryInfo = DTO.CategoryID.HasValue ? clsCategory.Find(DTO.CategoryID.Value) : null;
-            this.UnitID = DTO.UnitID;
-            this.UnitInfo = clsUnit.Find(DTO.UnitID);
+            this.CategoryInfo =  clsCategory.Find(DTO.CategoryName) ;
+            this.CategoryID = this.CategoryInfo.CategoryID;
+            this.UnitInfo = clsUnit.Find(DTO.UnitName);
+            this.UnitID = this.UnitInfo.UnitID;
             this.Name = DTO.Name;
             this.SKU = DTO.SKU;
             this.CostPrice = DTO.CostPrice;

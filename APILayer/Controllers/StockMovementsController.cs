@@ -10,16 +10,12 @@ namespace InventoryAPI.Controllers
     [Authorize]
     [Route("api/StockMovements")]
     [ApiController]
-    public class StockMovementsController : ControllerBase
+    public class StockMovementsController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllMovements")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsStockMovementData.StockMovementDTO>> GetAllMovements(int AccountID)
+        public ActionResult<IEnumerable<clsStockMovementData.StockMovementDTO>> GetAllMovements()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
             return Ok(clsStockMovement.GetAllMovements(AccountID));
         }
 

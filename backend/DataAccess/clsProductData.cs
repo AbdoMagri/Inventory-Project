@@ -8,19 +8,19 @@ namespace InventoryDB_DataAccess
     {
         public class ProductDTO
         {
-            public ProductDTO(int productID, int accountID, int? categoryID, int unitID, string name,
+            public ProductDTO(int productID, int accountID, string? categoryName, string unitName, string name,
                 string sku, decimal costPrice, decimal sellPrice, int minStock, int quantity,
                 bool isActive, string imagePath)
             {
-                ProductID = productID; AccountID = accountID; CategoryID = categoryID; UnitID = unitID;
+                ProductID = productID; AccountID = accountID; CategoryName = categoryName; UnitName = unitName;
                 Name = name; SKU = sku; CostPrice = costPrice; SellPrice = sellPrice;
                 MinStock = minStock; Quantity = quantity; IsActive = isActive; ImagePath = imagePath;
             }
            
             public int ProductID { get; set; }
             public int AccountID { get; set; }
-            public int? CategoryID { get; set; }
-            public int UnitID { get; set; }
+            public string? CategoryName { get; set; }
+            public string UnitName { get; set; }
             public string Name { get; set; }
             public string SKU { get; set; }
             public decimal CostPrice { get; set; }

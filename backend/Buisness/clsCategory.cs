@@ -11,7 +11,7 @@ namespace InventoryDB_Business
 
         public clsCategoryData.CategoryDTO DTO
         {
-            get { return new clsCategoryData.CategoryDTO(this.CategoryID,this.AccountID, this.Name); }
+            get { return new clsCategoryData.CategoryDTO(this.CategoryID, this.Name); }
         }
         public int CategoryID { set; get; }
         public int AccountID { set; get; }
@@ -27,7 +27,7 @@ namespace InventoryDB_Business
         public clsCategory(clsCategoryData.CategoryDTO DTO)
         {
             this.CategoryID = DTO.CategoryID;
-            this.AccountID = DTO.AccountID;
+            
             this.Name = DTO.Name;
             Mode = enMode.Update;
         }
@@ -56,6 +56,16 @@ namespace InventoryDB_Business
             string Name = "";
 
             if (clsCategoryData.GetCategoryInfoByID(CategoryID, ref AccountID, ref Name))
+                return new clsCategory(CategoryID, AccountID, Name);
+            else
+                return null;
+        }
+        public static clsCategory Find(string Name)
+        {
+            int AccountID = -1;
+            int CategoryID = -1;
+
+            if (clsCategoryData.GetCategoryInfoByName(Name, ref AccountID, ref CategoryID))
                 return new clsCategory(CategoryID, AccountID, Name);
             else
                 return null;

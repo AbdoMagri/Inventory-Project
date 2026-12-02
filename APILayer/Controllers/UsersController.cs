@@ -12,18 +12,14 @@ namespace InventoryAPI.Controllers
     [Authorize]
     [Route("api/Users")]
     [ApiController]
-    public class UsersController : ControllerBase
+    public class UsersController : AppControllerBase
     {
         [Authorize(Roles = "Admin")]
         [HttpGet("All", Name ="GetAllUsers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<IEnumerable<clsUserData.UserDTO>> GetAllUsers(int AccountID)
+        public ActionResult<IEnumerable<clsUserData.UserDTO>> GetAllUsers()
         {
-            if (AccountID < 1)
-                return BadRequest($"Invalid Account ID {AccountID}");
-            if (!clsAccount.isAccountExist(AccountID))
-                return NotFound("Account Not Found");
             List<clsUserData.UserDTO> UsersList = clsUser.GetAllUsers(AccountID);
             if (UsersList.Count == 0)
             {
