@@ -1,9 +1,10 @@
 ﻿using InventoryDB_Business;
 using InventoryDB_DataAccess;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.Security.Claims;
 
 namespace InventoryAPI.Controllers
 {
@@ -14,10 +15,10 @@ namespace InventoryAPI.Controllers
     {
         [HttpGet("All", Name = "GetAllSuppliers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsSupplierData.SupplierDTO>> GetAllSuppliers()
+        public ActionResult<IEnumerable<clsSupplierData.SupplierDTO>> GetAllSuppliers(bool OnlyActive = false)
         {
 
-            return Ok(clsSupplier.GetAllSuppliers(AccountID));
+            return Ok(clsSupplier.GetAllSuppliers(AccountID, OnlyActive));
         }
 
         [HttpGet("{id:int}/{AccountID}", Name = "GetSupplierByID")]
@@ -110,5 +111,31 @@ namespace InventoryAPI.Controllers
 
         //    return BadRequest("Could not delete supplier");
         //}
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
+        [HttpPatch("{id:int}/ToggleActive", Name = "ToggleSupplierActive")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult ToggleSupplierActive(int id)
+        {
+            if (id < 1)
+                return BadRequest("Invalid supplier data.");
+
+            int AccountID = int.Parse(User.FindFirstValue("AccountID")!);
+
+            try
+            {
+                bool isActive = clsSupplier.ToggleSupplierActive(AccountID, id);
+                return Ok(new { id, isActive });
+            }
+            catch (SqlException ex) when (ex.Number == 50081)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Could not update supplier.");
+            }
+        }
     }
 }

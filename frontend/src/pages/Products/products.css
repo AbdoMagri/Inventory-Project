@@ -24,3 +24,29 @@
 .row-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .check-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+
+
+.adjust-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.adjust-summary strong { font-size: 20px; }
+.adjust-arrow { color: var(--muted); }
+.adjust-bad { color: var(--bad-text); }
+textarea.input { resize: vertical; font: inherit; }
+
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+}

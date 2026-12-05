@@ -20,9 +20,17 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
   const [categories, setCategories] = useState([]);
   const [units, setUnits] = useState([]);
 
-  useEffect(() => {
-    getCategories().then(setCategories).catch(console.error);
-    getUnits().then(setUnits).catch(console.error);
+
+useEffect(() => {
+  console.log("useEffect executed");
+    getCategories(true)
+    .then((res) => {
+      setCategories(res);
+    })
+    .catch(console.error);
+    getUnits(true)
+  .then((res) => setUnits(res))
+  .catch(console.error);
   }, []);
 
   const handleChange = (e) => {

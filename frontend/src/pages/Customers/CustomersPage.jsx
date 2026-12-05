@@ -3,7 +3,7 @@ import {
   getCustomers,
   addCustomer,
   updateCustomer,
-  deactivateCustomer,
+  toggleCustomer,
 } from "../../api/customersApi";
 import Card from "../../components/Card";
 import Table from "../../components/Table";
@@ -21,7 +21,7 @@ export default function CustomersPage() {
   const [search, setSearch] = useState("");
 
   const [editing, setEditing] = useState(null);   // Customer | {} (new) | null
-  const [deactivating, setDeactivating] = useState(null);
+  const [toggling, setToggling] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const load = () => {
@@ -53,10 +53,10 @@ export default function CustomersPage() {
     }
   };
 
-  const handleDeactivate = async () => {
+  const handleToggle = async () => {
     try {
-      await deactivateCustomer(deactivating.id);
-      setDeactivating(null);
+      await toggleCustomer(toggling.id);
+      setToggling(null);
       load();
     } catch (e) {
       alert(e.message);
@@ -71,7 +71,7 @@ export default function CustomersPage() {
       render: (r) => (
         <div className="row-actions">
           <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setDeactivating(r)}>Delete</Button>
+          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>{r.isActive ? "Deactivate" : "Activate"}</Button>
         </div>
       ),
     },
@@ -127,12 +127,18 @@ export default function CustomersPage() {
       </Modal>
 
       <ConfirmDialog
-        open={!!deactivating}
-        title="Delete Customer"
-        message={`Delete "${deactivating?.name}"? Products using it may be affected.`}
-        onConfirm={handleDeactivate}
-        onCancel={() => setDeactivating(null)}
-      />
+       open={!!toggling}
+       title={toggling?.isActive ? "Deactivate product" : "Activate product"}
+       message={
+         toggling?.isActive
+           ? `Deactivate "${toggling?.name}"? It won't be available for new sales or purchases.`
+           : `Activate "${toggling?.name}" again?`
+       }
+       confirmText={toggling?.isActive ? "Deactivate" : "Activate"}
+       confirmVariant={toggling?.isActive ? "danger" : "primary"}
+       onConfirm={handleToggle}
+       onCancel={() => setToggling(null)}
+     />
     </div>
   );
 }

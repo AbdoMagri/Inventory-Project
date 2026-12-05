@@ -8,16 +8,17 @@ namespace InventoryDB_DataAccess
     {
         public class CustomerDTO
         {
-            public CustomerDTO(int customerID, int accountID, string name, string phone)
+            public CustomerDTO(int customerID, int accountID, string name, string phone , bool isActive)
             {
-                CustomerID = customerID; AccountID = accountID; Name = name; Phone = phone;
+                CustomerID = customerID; AccountID = accountID; Name = name; Phone = phone; IsActive = isActive;
             }
             public int CustomerID { get; set; }
             public int AccountID { get; set; }
             public string Name { get; set; }
             public string Phone { get; set; }
+            public bool IsActive { set; get; }
         }
-        public static bool GetCustomerInfoByID(int CustomerID, ref int AccountID, ref string Name, ref string Phone)
+        public static bool GetCustomerInfoByID(int CustomerID, ref int AccountID, ref string Name, ref string Phone, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
@@ -33,7 +34,8 @@ namespace InventoryDB_DataAccess
                     isFound = true;
                     AccountID = (int)reader["AccountID"];
                     Name = (string)reader["Name"];
-                    Phone = reader["Phone"] != DBNull.Value ? (string)reader["Phone"] : "";
+                    Phone = reader["Phone"] != DBNull.Value ? (string)reader["Phone"] : ""; 
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -42,15 +44,16 @@ namespace InventoryDB_DataAccess
             return isFound;
         }
 
-        public static int AddNewCustomer(int AccountID, string Name, string Phone)
+        public static int AddNewCustomer(int AccountID, string Name, string Phone, bool IsActive)
         {
             int CustomerID = -1;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = @"INSERT INTO Customers (AccountID, Name, Phone) VALUES (@AccountID, @Name, @Phone);
+            string query = @"INSERT INTO Customers (AccountID, Name, Phone, IsActive) VALUES (@AccountID, @Name, @Phone, @IsActive);
                              SELECT SCOPE_IDENTITY();";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@AccountID", AccountID);
             command.Parameters.AddWithValue("@Name", Name);
+            command.Parameters.AddWithValue("@IsActive", IsActive);
             if (!string.IsNullOrEmpty(Phone))
                 command.Parameters.AddWithValue("@Phone", Phone);
             else
@@ -89,19 +92,20 @@ namespace InventoryDB_DataAccess
             return (rowsAffected > 0);
         }
 
-        public static List<CustomerDTO> GetAllCustomers(int AccountID)
+        public static List<CustomerDTO> GetAllCustomers(int AccountID, bool OnlyActive = false)
         {
             List<CustomerDTO> customers = new List<CustomerDTO>();
 
             SqlConnection connection = new SqlConnection(
                 clsDataAccessSettings.ConnectionString);
 
-            string query = @"SELECT CustomerID, Name, Phone
+            string query = @"SELECT CustomerID, Name, Phone, IsActive
                      FROM Customers
-                     WHERE AccountID = @AccountID";
+                     WHERE AccountID = @AccountID AND (@OnlyActive = 0 OR IsActive = 1)";
 
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@AccountID", AccountID);
+            command.Parameters.AddWithValue("@OnlyActive", OnlyActive);
 
             try
             {
@@ -117,7 +121,8 @@ namespace InventoryDB_DataAccess
                         reader["Name"]?.ToString() ?? string.Empty,
                         reader["Phone"] == DBNull.Value
                             ? null
-                            : reader["Phone"].ToString()
+                            : reader["Phone"].ToString(),
+                        (bool)reader["IsActive"]
                     ));
                 }
 
@@ -169,6 +174,21 @@ namespace InventoryDB_DataAccess
             catch (Exception){ isFound = false; }
             finally { connection.Close(); }
             return isFound;
+        }
+        // Returns the NEW state: true = now active
+        public static bool ToggleCustomerActive(int AccountID, int CustomerID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_ToggleCustomerActive", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@CustomerID", CustomerID);
+
+                connection.Open();
+                return (bool)command.ExecuteScalar();
+            }
         }
     }
 }

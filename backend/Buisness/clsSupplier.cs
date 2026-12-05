@@ -12,12 +12,13 @@ namespace InventoryDB_Business
 
         public clsSupplierData.SupplierDTO DTO
         {
-            get { return new clsSupplierData.SupplierDTO(this.SupplierID, this.AccountID, this.Name, this.Phone); }
+            get { return new clsSupplierData.SupplierDTO(this.SupplierID, this.AccountID, this.Name, this.Phone,this.IsActive); }
         }
         public int SupplierID { set; get; }
         public int AccountID { set; get; }
         public string Name { set; get; }
         public string Phone { set; get; }
+        public bool IsActive { set; get; }
 
         public clsSupplier()
         {
@@ -32,20 +33,22 @@ namespace InventoryDB_Business
             this.AccountID = DTO.AccountID;
             this.Name = DTO.Name;
             this.Phone = DTO.Phone;
+            this.IsActive = DTO.IsActive;
             Mode = enMode.AddNew;
         }
-        private clsSupplier(int SupplierID, int AccountID, string Name, string Phone)
+        private clsSupplier(int SupplierID, int AccountID, string Name, string Phone, bool IsActive)
         {
             this.SupplierID = SupplierID;
             this.AccountID = AccountID;
             this.Name = Name;
             this.Phone = Phone;
+            this.IsActive = IsActive;
             Mode = enMode.Update;
         }
 
         private bool _AddNewSupplier()
         {
-            this.SupplierID = clsSupplierData.AddNewSupplier(this.AccountID, this.Name, this.Phone);
+            this.SupplierID = clsSupplierData.AddNewSupplier(this.AccountID, this.Name, this.Phone, this.IsActive);
             return (this.SupplierID != -1);
         }
 
@@ -58,9 +61,10 @@ namespace InventoryDB_Business
         {
             int AccountID = -1;
             string Name = "", Phone = "";
+            bool IsActive = false;
 
-            if (clsSupplierData.GetSupplierInfoByID(SupplierID, ref AccountID, ref Name, ref Phone))
-                return new clsSupplier(SupplierID, AccountID, Name, Phone);
+            if (clsSupplierData.GetSupplierInfoByID(SupplierID, ref AccountID, ref Name, ref Phone , ref IsActive))
+                return new clsSupplier(SupplierID, AccountID, Name, Phone,IsActive);
             else
                 return null;
         }
@@ -87,19 +91,23 @@ namespace InventoryDB_Business
             return false;
         }
 
-        public static List<SupplierDTO> GetAllSuppliers(int AccountID)
+        public static List<SupplierDTO> GetAllSuppliers(int AccountID, bool OnlyActive = false)
         {
-            return clsSupplierData.GetAllSuppliers(AccountID);
+            return clsSupplierData.GetAllSuppliers(AccountID, OnlyActive);
         }
 
-        public static bool DeleteSupplier(int AccountID, int SupplierID)
-        {
-            return clsSupplierData.DeleteSupplier(AccountID, SupplierID);
-        }
+        //public static bool DeleteSupplier(int AccountID, int SupplierID)
+        //{
+        //    return clsSupplierData.DeleteSupplier(AccountID, SupplierID);
+        //}
 
         public static bool isSupplierExist(int SupplierID)
         {
             return clsSupplierData.IsSupplierExist(SupplierID);
+        }
+        public static bool ToggleSupplierActive(int AccountID, int SupplierID)
+        {
+            return clsSupplierData.ToggleSupplierActive(AccountID, SupplierID);
         }
     }
 }

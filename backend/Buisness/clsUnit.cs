@@ -11,10 +11,11 @@ namespace InventoryDB_Business
 
         public clsUnitData.UnitDTO DTO
         {
-            get { return new clsUnitData.UnitDTO(this.UnitID, this.Name); }
+            get { return new clsUnitData.UnitDTO(this.UnitID, this.Name, this.IsActive); }
         }
         public int UnitID { set; get; }
         public string Name { set; get; }
+        public bool IsActive { set; get; }
 
         public clsUnit()
         {
@@ -26,12 +27,14 @@ namespace InventoryDB_Business
         {
             this.UnitID = DTO.UnitID;
             this.Name = DTO.Name;
+            this.IsActive = DTO.IsActive;
             Mode = enMode.AddNew;
         }
-        private clsUnit(int UnitID, string Name)
+        private clsUnit(int UnitID, string Name, bool IsActive)
         {
             this.UnitID = UnitID;
             this.Name = Name;
+            this.IsActive = IsActive;
             Mode = enMode.Update;
         }
 
@@ -49,18 +52,20 @@ namespace InventoryDB_Business
         public static clsUnit Find(int UnitID)
         {
             string Name = "";
+            bool IsActive = false;
 
-            if (clsUnitData.GetUnitInfoByID(UnitID, ref Name))
-                return new clsUnit(UnitID, Name);
+            if (clsUnitData.GetUnitInfoByID(UnitID, ref Name, ref IsActive))
+                return new clsUnit(UnitID, Name, IsActive);
             else
                 return null;
         }
         public static clsUnit Find(string Name)
         {
             int UnitID = -1;
+            bool IsActive = false;
 
-            if (clsUnitData.GetUnitInfoByName(Name, ref UnitID))
-                return new clsUnit(UnitID, Name);
+            if (clsUnitData.GetUnitInfoByName(Name, ref UnitID , ref IsActive))
+                return new clsUnit(UnitID, Name, IsActive);
             else
                 return null;
         }
@@ -84,9 +89,9 @@ namespace InventoryDB_Business
             return false;
         }
 
-        public static List<clsUnitData.UnitDTO> GetAllUnits()
+        public static List<clsUnitData.UnitDTO> GetAllUnits(int AccountID, bool OnlyActive = false)
         {
-            return clsUnitData.GetAllUnits();
+            return clsUnitData.GetAllUnits(AccountID, OnlyActive);
         }
 
         //public static bool DeleteUnit(int UnitID)
@@ -102,5 +107,10 @@ namespace InventoryDB_Business
         {
             return clsUnitData.isNameUnitExist(Name);
         }
+        public static bool ToggleUnitActive(int AccountID, int UnitID)
+        {
+            return clsUnitData.ToggleUnitActive(AccountID, UnitID);
+        }
+
     }
 }

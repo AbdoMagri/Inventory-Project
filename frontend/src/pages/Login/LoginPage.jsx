@@ -67,7 +67,6 @@ throw new Error("Can't reach the server. Check your connection and try again.");
         }
 signIn(data);
 navigate("/");
-console.log( "data:" , data)
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {

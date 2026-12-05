@@ -30,8 +30,6 @@
 
     public class AdjustStockRequest
     {
-        public int AccountID { get; set; }
-        public int UserID { get; set; }
         public int ProductID { get; set; }
         public int QtyChange { get; set; }
         public string Note { get; set; } = "";

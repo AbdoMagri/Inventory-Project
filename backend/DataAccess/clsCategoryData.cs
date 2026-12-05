@@ -8,20 +8,25 @@ namespace InventoryDB_DataAccess
     {
         public class CategoryDTO
         {
-            public CategoryDTO(int categoryID, string name)
+            public CategoryDTO(int categoryID, string name, bool isActive)
             {
                 CategoryID = categoryID; Name = name;
+                IsActive = isActive;
             }
             public int CategoryID { get; set; }
             public string Name { get; set; }
+            public bool IsActive { set; get; }
+
         }
-        public static bool GetCategoryInfoByID(int CategoryID, ref int AccountID, ref string Name)
+        public static bool GetCategoryInfoByID(int CategoryID, ref int AccountID, ref string Name, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
             string query = "SELECT * FROM Categories WHERE CategoryID = @CategoryID";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@CategoryID", CategoryID);
+            command.Parameters.AddWithValue("@IsActive", IsActive);
+
             try
             {
                 connection.Open();
@@ -31,6 +36,7 @@ namespace InventoryDB_DataAccess
                     isFound = true;
                     AccountID = (int)reader["AccountID"];
                     Name = (string)reader["Name"];
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -38,13 +44,14 @@ namespace InventoryDB_DataAccess
             finally { connection.Close(); }
             return isFound;
         }
-        public static bool GetCategoryInfoByName(string Name, ref int AccountID, ref int CategoryID)
+        public static bool GetCategoryInfoByName(string Name, ref int AccountID, ref int CategoryID, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
             string query = "SELECT * FROM Categories WHERE Name = @Name";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@Name", Name);
+            command.Parameters.AddWithValue("@IsActive", IsActive);
             try
             {
                 connection.Open();
@@ -54,6 +61,7 @@ namespace InventoryDB_DataAccess
                     isFound = true;
                     AccountID = (int)reader["AccountID"];
                     CategoryID = (int)reader["CategoryID"];
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -101,19 +109,20 @@ namespace InventoryDB_DataAccess
             return (rowsAffected > 0);
         }
 
-        public static List<CategoryDTO> GetAllCategories(int AccountID)
+        public static List<CategoryDTO> GetAllCategories(int AccountID, bool OnlyActive = false)
         {
             List<CategoryDTO> categories = new List<CategoryDTO>();
 
             SqlConnection connection = new SqlConnection(
                 clsDataAccessSettings.ConnectionString);
 
-            string query = @"SELECT CategoryID, Name
+            string query = @"SELECT CategoryID, Name, IsActive
                      FROM Categories
-                     WHERE AccountID = @AccountID";
+                     WHERE AccountID = @AccountID AND (@OnlyActive = 0 OR IsActive = 1)";
 
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@AccountID", AccountID);
+            command.Parameters.AddWithValue("@OnlyActive", OnlyActive);
 
             try
             {
@@ -125,7 +134,8 @@ namespace InventoryDB_DataAccess
                 {
                     categories.Add(new CategoryDTO(
                         (int)reader["CategoryID"],
-                        reader["Name"].ToString() ?? ""
+                        reader["Name"].ToString() ?? "",
+                        (bool)reader["IsActive"]
                     ));
                 }
 
@@ -181,6 +191,21 @@ namespace InventoryDB_DataAccess
             catch (Exception){ isFound = false; }
             finally { connection.Close(); }
             return isFound;
+        }
+        // Returns the NEW state: true = now active
+        public static bool ToggleCategoryActive(int AccountID, int CategoryID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_ToggleCategoryActive", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@CategoryID", CategoryID);
+
+                connection.Open();
+                return (bool)command.ExecuteScalar();
+            }
         }
     }
 }

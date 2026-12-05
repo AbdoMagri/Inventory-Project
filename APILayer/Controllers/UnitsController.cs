@@ -3,6 +3,8 @@ using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.Data.SqlClient;
 
 namespace InventoryAPI.Controllers
 {
@@ -13,9 +15,9 @@ namespace InventoryAPI.Controllers
     {
         [HttpGet("All", Name = "GetAllUnits")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsUnitData.UnitDTO>> GetAllUnits()
+        public ActionResult<IEnumerable<clsUnitData.UnitDTO>> GetAllUnits(bool OnlyActive = false)
         {
-            return Ok(clsUnit.GetAllUnits());
+            return Ok(clsUnit.GetAllUnits(AccountID, OnlyActive));
         }
 
         [HttpGet("{id:int}", Name = "GetUnitByID")]
@@ -88,5 +90,31 @@ namespace InventoryAPI.Controllers
         //    else
         //        return NotFound("Unit Not found");
         //}
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
+        [HttpPatch("{id:int}/ToggleActive", Name = "ToggleUnitActive")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult ToggleUnitActive(int id)
+        {
+            if (id < 1)
+                return BadRequest("Invalid Unit data.");
+
+            int AccountID = int.Parse(User.FindFirstValue("AccountID")!);
+
+            try
+            {
+                bool isActive = clsUnit.ToggleUnitActive(AccountID, id);
+                return Ok(new { id, isActive });
+            }
+            catch (SqlException ex) when (ex.Number == 50081)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Could not update Unit.");
+            }
+        }
     }
 }

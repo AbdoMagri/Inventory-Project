@@ -185,10 +185,10 @@ namespace InventoryDB_Business
             return clsProductData.GetLowStockProducts(AccountID);
         }
 
-        public static bool DeleteProduct(int ProductID)
-        {
-            return clsProductData.DeleteProduct(ProductID);
-        }
+        //public static bool DeleteProduct(int ProductID)
+        //{
+        //    return clsProductData.DeleteProduct(ProductID);
+        //}
 
         public static bool isProductExist(int ProductID)
         {
@@ -198,6 +198,10 @@ namespace InventoryDB_Business
         public static bool isSKUExist(int AccountID, string SKU)
         {
             return clsProductData.IsSKUExist(AccountID, SKU);
+        }
+        public static bool ToggleProductActive(int AccountID, int ProductID)
+        {
+            return clsProductData.ToggleProductActive(AccountID, ProductID);
         }
     }
 }

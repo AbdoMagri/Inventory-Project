@@ -233,6 +233,9 @@ namespace InventoryDB_DataAccess
             return (rowsAffected > 0);
         }
 
+       
+       
+
         // QtyChange is signed: +10 stock in, -3 stock out
         //public static bool UpdateProductQuantity(int ProductID, int QtyChange)
         //{
@@ -360,22 +363,22 @@ namespace InventoryDB_DataAccess
 
             return products;
         }
-        public static bool DeleteProduct(int ProductID)
-        {
-            int rowsAffected = 0;
-            SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = "DELETE Products WHERE ProductID = @ProductID";
-            SqlCommand command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@ProductID", ProductID);
-            try
-            {
-                connection.Open();
-                rowsAffected = command.ExecuteNonQuery();
-            }
-            catch (Exception){ throw;}   // fails if the product already has sales/purchases: use IsActive = 0 instead
-            finally { connection.Close(); }
-            return (rowsAffected > 0);
-        }
+        //public static bool DeleteProduct(int ProductID)
+        //{
+        //    int rowsAffected = 0;
+        //    SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
+        //    string query = "DELETE Products WHERE ProductID = @ProductID";
+        //    SqlCommand command = new SqlCommand(query, connection);
+        //    command.Parameters.AddWithValue("@ProductID", ProductID);
+        //    try
+        //    {
+        //        connection.Open();
+        //        rowsAffected = command.ExecuteNonQuery();
+        //    }
+        //    catch (Exception){ throw;}   // fails if the product already has sales/purchases: use IsActive = 0 instead
+        //    finally { connection.Close(); }
+        //    return (rowsAffected > 0);
+        //}
 
         public static bool IsProductExist(int ProductID)
         {
@@ -414,6 +417,21 @@ namespace InventoryDB_DataAccess
             catch (Exception){ isFound = false; }
             finally { connection.Close(); }
             return isFound;
+        }
+        
+        public static bool ToggleProductActive(int AccountID, int ProductID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_ToggleProductActive", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@ProductID", ProductID);
+
+                connection.Open();
+                return (bool)command.ExecuteScalar();
+            }
         }
     }
 }

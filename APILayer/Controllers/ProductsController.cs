@@ -3,6 +3,8 @@ using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using System.Security.Claims;
 
 namespace InventoryAPI.Controllers
 {
@@ -139,6 +141,7 @@ namespace InventoryAPI.Controllers
             return Ok(Product.DTO);
         }
 
+
         //[HttpDelete("{id:int}", Name = "DeleteProduct")]
         //[ProducesResponseType(StatusCodes.Status200OK)]
         //[ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -153,5 +156,29 @@ namespace InventoryAPI.Controllers
         //    else
         //        return NotFound("Product Not found");
         //}
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
+        [HttpPatch("{id:int}/ToggleActive", Name = "ToggleProductActive")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult ToggleProductActive(int id)
+        {
+            if (id < 1)
+                return BadRequest("Invalid product data.");
+
+            try
+            {
+                bool isActive = clsProduct.ToggleProductActive(AccountID, id);
+                return Ok(new { id, isActive });
+            }
+            catch (SqlException ex) when (ex.Number == 50071)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Could not update product.");
+            }
+        }
     }
 }

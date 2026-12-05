@@ -11,11 +11,13 @@ namespace InventoryDB_Business
 
         public clsCategoryData.CategoryDTO DTO
         {
-            get { return new clsCategoryData.CategoryDTO(this.CategoryID, this.Name); }
+            get { return new clsCategoryData.CategoryDTO(this.CategoryID, this.Name, this.IsActive); }
         }
         public int CategoryID { set; get; }
         public int AccountID { set; get; }
         public string Name { set; get; }
+        public bool IsActive { set; get; }
+
 
         public clsCategory()
         {
@@ -31,12 +33,13 @@ namespace InventoryDB_Business
             this.Name = DTO.Name;
             Mode = enMode.Update;
         }
-        private clsCategory(int CategoryID, int AccountID, string Name)
+        private clsCategory(int CategoryID, int AccountID, string Name, bool isActive)
         {
             this.CategoryID = CategoryID;
             this.AccountID = AccountID;
             this.Name = Name;
             Mode = enMode.Update;
+            IsActive = isActive;
         }
 
         private bool _AddNewCategory()
@@ -54,9 +57,10 @@ namespace InventoryDB_Business
         {
             int AccountID = -1;
             string Name = "";
+            bool IsActive = false;
 
-            if (clsCategoryData.GetCategoryInfoByID(CategoryID, ref AccountID, ref Name))
-                return new clsCategory(CategoryID, AccountID, Name);
+            if (clsCategoryData.GetCategoryInfoByID(CategoryID, ref AccountID, ref Name, ref IsActive))
+                return new clsCategory(CategoryID, AccountID, Name, IsActive);
             else
                 return null;
         }
@@ -64,9 +68,10 @@ namespace InventoryDB_Business
         {
             int AccountID = -1;
             int CategoryID = -1;
+            bool IsActive = false;
 
-            if (clsCategoryData.GetCategoryInfoByName(Name, ref AccountID, ref CategoryID))
-                return new clsCategory(CategoryID, AccountID, Name);
+            if (clsCategoryData.GetCategoryInfoByName(Name, ref AccountID, ref CategoryID, ref IsActive))
+                return new clsCategory(CategoryID, AccountID, Name, IsActive);
             else
                 return null;
         }
@@ -90,9 +95,9 @@ namespace InventoryDB_Business
             return false;
         }
 
-        public static List<clsCategoryData.CategoryDTO> GetAllCategories(int AccountID)
+        public static List<clsCategoryData.CategoryDTO> GetAllCategories(int AccountID, bool OnlyActive = false)
         {
-            return clsCategoryData.GetAllCategories(AccountID);
+            return clsCategoryData.GetAllCategories(AccountID, OnlyActive);
         }
 
         public static bool DeleteCategory(int AccountID, int CategoryID)
@@ -103,6 +108,10 @@ namespace InventoryDB_Business
         public static bool isCategoryExist(int AccountID, string Name)
         {
             return clsCategoryData.IsCategoryExist(AccountID, Name);
+        }
+        public static bool ToggleCategoryActive(int AccountID, int CategoryID)
+        {
+            return clsCategoryData.ToggleCategoryActive(AccountID, CategoryID);
         }
     }
 }

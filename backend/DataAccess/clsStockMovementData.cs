@@ -1,7 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using System;
 using System.Data;
-using static InventoryDB_DataAccess.clsSupplierData;
+using static InventoryDB_DataAccess.clsCustomerData;
 using static InventoryDB_DataAccess.clsUserData;
 
 namespace InventoryDB_DataAccess

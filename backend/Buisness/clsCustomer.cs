@@ -11,12 +11,13 @@ namespace InventoryDB_Business
 
         public clsCustomerData.CustomerDTO DTO
         {
-            get { return new clsCustomerData.CustomerDTO(this.CustomerID,this.AccountID , this.Name, this.Phone); }
+            get { return new clsCustomerData.CustomerDTO(this.CustomerID,this.AccountID , this.Name, this.Phone, this.IsActive); }
         }
         public int CustomerID { set; get; }
         public int AccountID { set; get; }
         public string Name { set; get; }
         public string Phone { set; get; }
+        public bool IsActive { set; get; }
 
         public clsCustomer()
         {
@@ -34,18 +35,19 @@ namespace InventoryDB_Business
             this.Phone = DTO.Phone;
             Mode = enMode.Update;
         }
-        private clsCustomer(int CustomerID, int AccountID, string Name, string Phone)
+        private clsCustomer(int CustomerID, int AccountID, string Name, string Phone, bool IsActive)
         {
             this.CustomerID = CustomerID;
             this.AccountID = AccountID;
             this.Name = Name;
             this.Phone = Phone;
+            this.IsActive = IsActive;
             Mode = enMode.Update;
         }
 
         private bool _AddNewCustomer()
         {
-            this.CustomerID = clsCustomerData.AddNewCustomer(this.AccountID, this.Name, this.Phone);
+            this.CustomerID = clsCustomerData.AddNewCustomer(this.AccountID, this.Name, this.Phone, this.IsActive);
             return (this.CustomerID != -1);
         }
 
@@ -58,9 +60,10 @@ namespace InventoryDB_Business
         {
             int AccountID = -1;
             string Name = "", Phone = "";
+            bool IsActive = false;
 
-            if (clsCustomerData.GetCustomerInfoByID(CustomerID, ref AccountID, ref Name, ref Phone))
-                return new clsCustomer(CustomerID, AccountID, Name, Phone);
+            if (clsCustomerData.GetCustomerInfoByID(CustomerID, ref AccountID, ref Name, ref Phone, ref IsActive))
+                return new clsCustomer(CustomerID, AccountID, Name, Phone, IsActive);
             else
                 return null;
         }
@@ -84,9 +87,9 @@ namespace InventoryDB_Business
             return false;
         }
 
-        public static List<clsCustomerData.CustomerDTO> GetAllCustomers(int AccountID)
+        public static List<clsCustomerData.CustomerDTO> GetAllCustomers(int AccountID, bool OnlyActive = false)
         {
-            return clsCustomerData.GetAllCustomers(AccountID);
+            return clsCustomerData.GetAllCustomers(AccountID, OnlyActive);
         }
 
         //public static bool DeleteCustomer(int CustomerID)
@@ -97,6 +100,10 @@ namespace InventoryDB_Business
         public static bool isCustomerExist(int CustomerID)
         {
             return clsCustomerData.IsCustomerExist(CustomerID);
+        }
+        public static bool ToggleCustomerActive(int AccountID, int CustomerID)
+        {
+            return clsCustomerData.ToggleCustomerActive(AccountID, CustomerID);
         }
     }
 }

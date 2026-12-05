@@ -31,20 +31,17 @@ export async function refreshTokens() {
   refreshPromise = (async () => {
     const refreshToken = tokenStore.getRefresh();
     const user = JSON.parse(localStorage.getItem("user") || "null");
-    const userName = user.udto.userName;
-    console.log("username:"+ userName);
-    console.log("refreshToken" + refreshToken);
+    const userName = user?.udto?.userName;
     if (!refreshToken || !userName) throw new Error("No session");
 
     const res = await fetch(`${BASE_URL}/Auth/refresh`, {
-      // use your real endpoint
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken, userName }),
     });
     if (!res.ok) {
-      console.error("Refresh failed:", res.status, await res.text());
-      throw new Error("Refresh failed");
+      console.error("Refresh token failed:", res.status, await res.text());
+      throw new Error("Refresh token failed");
     }
 
     const data = await res.json();
@@ -58,7 +55,6 @@ export async function refreshTokens() {
 }
 
 function forceLogout() {
-  console.trace("forceLogout called");
   tokenStore.clear();
   localStorage.removeItem("user");
   window.location.href = "/login";
@@ -69,11 +65,8 @@ export async function request(path, options = {}, retried = false) {
   if (token && getExp(token) - Date.now() < 30_000) {
     try {
       token = await refreshTokens();
-      console.error("here when signout3");
     } catch (e) {
-      console.error("Logout reason:", e);
       forceLogout();
-      console.log("here when signout4");
       throw new Error("Session expired", e);
     }
   }
@@ -102,18 +95,39 @@ export async function request(path, options = {}, retried = false) {
 }
 
   if (!res.ok) {
-  console.error("Refresh failed:", res.status, await res.text());
-  const err = new Error("Refresh failed");
-  err.rejected = res.status === 400 || res.status === 401;
-  throw err;
+  const responseText = await res.text();
+
+  let message = `Request failed (${res.status})`;
+
+  try {
+    const data = JSON.parse(responseText);
+    message = data.message || data.title || data.detail || message;
+  } catch {
+    message = responseText || message;
+  }
+
+  const error = new Error(message);
+  error.status = res.status;
+
+  throw error;
 }
+
 
   return res.status === 204 ? null : res.json();
 }
 
 export const api = {
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: "POST", body }),
-  put: (path, body) => request(path, { method: "PUT", body }),
-  patch: (path, body) => request(path, { method: "PATCH", body }),
+  get: (path, params) => {
+  const query = new URLSearchParams(params).toString();
+
+  return request(`${path}${query ? `?${query}` : ""}`);
+},
+  post: (path, body) =>
+    request(path, { method: "POST", body }),
+  put: (path, body) =>
+    request(path, { method: "PUT", body }),
+  patch: (path, body) =>
+    request(path, { method: "PATCH", body }),
+  delete: (path) =>
+    request(path, { method: "DELETE" }),
 };

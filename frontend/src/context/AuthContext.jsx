@@ -27,7 +27,6 @@ export function AuthProvider({ children }) {
       const refreshToken = tokenStore.getRefresh();
 
       if (!saved || !refreshToken) {
-        console.error("here where signout5");
         signOut();
         setLoading(false);
         return;
@@ -39,12 +38,10 @@ export function AuthProvider({ children }) {
         // Refresh if access token is missing or expired
         if (!accessToken || getExp(accessToken) - Date.now() < 30_000) {
           await refreshTokens();
-          console.error("here where signout2");
         }
       } catch (e) {
         console.error("init refresh failed:", e);
         signOut();
-        console.log("here where signout1");
       } finally {
         setLoading(false);
       }

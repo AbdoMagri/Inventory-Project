@@ -9,16 +9,18 @@ namespace InventoryDB_DataAccess
     {
         public class SupplierDTO
         {
-            public SupplierDTO(int supplierID, int accountID, string name, string phone)
+            public SupplierDTO(int SupplierID, int accountID, string name, string phone, bool isActive)
             {
-                SupplierID = supplierID; AccountID = accountID; Name = name; Phone = phone;
+                SupplierID = SupplierID; AccountID = accountID; Name = name; Phone = phone;
+                IsActive = isActive;
             }
             public int SupplierID { get; set; }
             public int AccountID { get; set; }
             public string Name { get; set; }
             public string Phone { get; set; }
+            public bool IsActive { set; get; }
         }
-        public static bool GetSupplierInfoByID(int SupplierID, ref int AccountID, ref string Name, ref string Phone)
+        public static bool GetSupplierInfoByID(int SupplierID, ref int AccountID, ref string Name, ref string Phone, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
@@ -35,6 +37,7 @@ namespace InventoryDB_DataAccess
                     AccountID = (int)reader["AccountID"];
                     Name = (string)reader["Name"];
                     Phone = reader["Phone"] != DBNull.Value ? (string)reader["Phone"] : "";
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -43,15 +46,16 @@ namespace InventoryDB_DataAccess
             return isFound;
         }
 
-        public static int AddNewSupplier(int AccountID, string Name, string Phone)
+        public static int AddNewSupplier(int AccountID, string Name, string Phone, bool IsActive)
         {
             int SupplierID = -1;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = @"INSERT INTO Suppliers (AccountID, Name, Phone) VALUES (@AccountID, @Name, @Phone);
+            string query = @"INSERT INTO Suppliers (AccountID, Name, Phone, IsActive) VALUES (@AccountID, @Name, @Phone, @IsActive);
                              SELECT SCOPE_IDENTITY();";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@AccountID", AccountID);
             command.Parameters.AddWithValue("@Name", Name);
+            command.Parameters.AddWithValue("@IsActive", IsActive);
             if (!string.IsNullOrEmpty(Phone))
                 command.Parameters.AddWithValue("@Phone", Phone);
             else
@@ -90,13 +94,14 @@ namespace InventoryDB_DataAccess
             return (rowsAffected > 0);
         }
 
-        public static List<SupplierDTO> GetAllSuppliers(int AccountID)
+        public static List<SupplierDTO> GetAllSuppliers(int AccountID, bool OnlyActive = false)
         {
             var SuppliersList = new List<SupplierDTO>();
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = "SELECT SupplierID, Name, Phone FROM Suppliers WHERE AccountID = @AccountID";
+            string query = "SELECT SupplierID, Name, Phone, IsActive FROM Suppliers WHERE AccountID = @AccountID AND (@OnlyActive = 0 OR IsActive = 1)";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@AccountID", AccountID);
+            command.Parameters.AddWithValue("@OnlyActive", OnlyActive);
             try
             {
                 connection.Open();
@@ -107,7 +112,8 @@ namespace InventoryDB_DataAccess
                         (int)reader["SupplierID"],
                         AccountID,
                         (string)reader["Name"],
-                        (string)reader["Phone"]
+                        (string)reader["Phone"],
+                        (bool)reader["IsActive"]
                         ));
                 }
                 reader.Close();
@@ -117,25 +123,25 @@ namespace InventoryDB_DataAccess
             return SuppliersList;
         }
 
-        public static bool DeleteSupplier(int AccountID, int SupplierID)
-        {
-            SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            SqlCommand command = new SqlCommand("sp_DeleteSupplier", connection);
-            command.CommandType = CommandType.StoredProcedure;
+        //public static bool DeleteSupplier(int AccountID, int SupplierID)
+        //{
+        //    SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
+        //    SqlCommand command = new SqlCommand("sp_DeleteSupplier", connection);
+        //    command.CommandType = CommandType.StoredProcedure;
 
-            command.Parameters.AddWithValue("@AccountID", AccountID);
-            command.Parameters.AddWithValue("@SupplierID", SupplierID);
+        //    command.Parameters.AddWithValue("@AccountID", AccountID);
+        //    command.Parameters.AddWithValue("@SupplierID", SupplierID);
 
-            try
-            {
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
-            catch (Exception) { throw; }
-            finally { connection.Close(); }
+        //    try
+        //    {
+        //        connection.Open();
+        //        command.ExecuteNonQuery();
+        //    }
+        //    catch (Exception) { throw; }
+        //    finally { connection.Close(); }
 
-            return true;   // reaching here means the procedure didn't throw
-        }
+        //    return true;   // reaching here means the procedure didn't throw
+        //}
 
         public static bool IsSupplierExist(int SupplierID)
         {
@@ -154,6 +160,21 @@ namespace InventoryDB_DataAccess
             catch (Exception){ isFound = false; }
             finally { connection.Close(); }
             return isFound;
+        }
+        // Returns the NEW state: true = now active
+        public static bool ToggleSupplierActive(int AccountID, int SupplierID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_ToggleSupplierActive", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@SupplierID", SupplierID);
+
+                connection.Open();
+                return (bool)command.ExecuteScalar();
+            }
         }
     }
 }

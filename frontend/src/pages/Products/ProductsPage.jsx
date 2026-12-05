@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Auth } from "../../context/AuthContext";
-import { getProducts, addProduct, updateProduct, deactivateProduct } from "../../api/productsApi";
+import {
+  getProducts,
+  addProduct,
+  updateProduct,
+  toggleProduct,
+} from "../../api/productsApi";
+import { adjustStock } from "../../api/stockMovementsApi";
 import Card from "../../components/Card";
 import Table from "../../components/Table";
 import Button from "../../components/Button";
@@ -12,20 +18,26 @@ import StockStatus from "../../components/StockStatus";
 import ProductForm from "./ProductForm";
 import Badge from "../../components/Badge";
 import "./products.css";
-
+import AdjustStockForm from "./AdjustStockForm";
 
 const tabs = [
   { key: "all", label: "All items" },
   { key: "in", label: "In stock" },
   { key: "low", label: "Low stock" },
   { key: "out", label: "Out of stock" },
+  { key: "active", label: "Active" },
+  { key: "inactive", label: "Inactive" },
 ];
 
-const matchTab = (p, tab) =>
-  tab === "all" ||
-  (tab === "out" && p.quantity === 0) ||
-  (tab === "low" && p.quantity > 0 && p.quantity <= p.minStock) ||
-  (tab === "in" && p.quantity > p.minStock);
+const matchTab = (p, tab) => {
+  if (tab === "inactive") return !p.isActive;
+  if (tab === "active") return p.isActive;
+  if (tab === "all") return true;
+  if (!p.isActive) return false;
+  if (tab === "out") return p.quantity === 0;
+  if (tab === "low") return p.quantity > 0 && p.quantity <= p.minStock;
+  return p.quantity > p.minStock; // "in"
+};
 
 export default function ProductsPage() {
   const { user } = Auth();
@@ -37,8 +49,9 @@ export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
 
-  const [editing, setEditing] = useState(null);   // product | {} (new) | null
-  const [deactivating, setDeactivating] = useState(null); // product | null
+  const [editing, setEditing] = useState(null); // product | {} (new) | null
+  const [adjusting, setAdjusting] = useState(null); // product | {} (new) | null
+  const [toggling, setToggling] = useState(null); // product | null
   const [saving, setSaving] = useState(false);
 
   const load = () => {
@@ -56,9 +69,9 @@ export default function ProductsPage() {
       products.filter(
         (p) =>
           matchTab(p, tab) &&
-          p.name.toLowerCase().includes(search.toLowerCase())
+          p.name.toLowerCase().includes(search.toLowerCase()),
       ),
-    [products, tab, search]
+    [products, tab, search],
   );
 
   const count = (key) => products.filter((p) => matchTab(p, key)).length;
@@ -69,6 +82,19 @@ export default function ProductsPage() {
       if (editing.id) await updateProduct(editing.id, data);
       else await addProduct(data);
       setEditing(null);
+      setAdjusting(null);
+      load();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const handleAdjust = async (data) => {
+    setSaving(true);
+    try {
+      await adjustStock(data);
+      setAdjusting(null);
       load();
     } catch (e) {
       alert(e.message);
@@ -77,10 +103,10 @@ export default function ProductsPage() {
     }
   };
 
-  const handleDeactivate = async () => {
+  const handleToggle = async () => {
     try {
-      await deactivateProduct(deactivating.id);
-      setDeactivating(null);
+      await toggleProduct(toggling.id);
+      setToggling(null);
       load();
     } catch (e) {
       alert(e.message);
@@ -88,49 +114,81 @@ export default function ProductsPage() {
   };
 
   const columns = [
-  {
-    key: "name",
-    title: "Product",
-    sortable: true,
-    render: (r) => (
-      <div>
-        <strong>{r.name}</strong>
-        <div className="mono">{r.sku}</div>
-      </div>
-    ),
-  },
-  { key: "categoryName", title: "Category", sortable: true },
-  { key: "unitName", title: "Unit" },
-  {
-    key: "quantity",
-    title: "Stock level",
-    sortable: true,
-    render: (r) => (
-      <StockBar qty={r.quantity} low={r.minStock} max={Math.max(r.minStock * 4, 1)} />
-    ),
-  },
-  {
-    key: "status",
-    title: "Status",
-    render: (r) =>
-      r.isActive ? <StockStatus qty={r.quantity} low={r.minStock} /> : <Badge type="bad">Inactive</Badge>,
-  },
-  ...(can("ViewCostAndProfit")
-    ? [{ key: "costPrice", title: "Cost", sortable: true, render: (r) => `${r.costPrice} DA` }]
-    : []),
-  { key: "sellPrice", title: "Sell price", sortable: true, render: (r) => `${r.sellPrice} DA` },
-  {
-    key: "actions",
-    title: "",
-    render: (r) =>
-      can("ManageProducts") && (
-        <div className="row-actions">
-          <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setDeactivating(r)}>deactivate</Button>
+    {
+      key: "name",
+      title: "Product",
+      sortable: true,
+      render: (r) => (
+        <div>
+          <strong>{r.name}</strong>
+          <div className="mono">{r.sku}</div>
         </div>
       ),
-  },
-];
+    },
+    { key: "categoryName", title: "Category", sortable: true },
+    { key: "unitName", title: "Unit" },
+    {
+      key: "quantity",
+      title: "Stock level",
+      sortable: true,
+      render: (r) => (
+        <StockBar
+          qty={r.quantity}
+          low={r.minStock}
+          max={Math.max(r.minStock * 4, 1)}
+        />
+      ),
+    },
+    {
+      key: "status",
+      title: "Status",
+      render: (r) =>
+        r.isActive ? (
+          <StockStatus qty={r.quantity} low={r.minStock} />
+        ) : (
+          <Badge type="bad">Inactive</Badge>
+        ),
+    },
+    ...(can("ViewCostAndProfit")
+      ? [
+          {
+            key: "costPrice",
+            title: "Cost",
+            sortable: true,
+            render: (r) => `${r.costPrice} DA`,
+          },
+        ]
+      : []),
+    {
+      key: "sellPrice",
+      title: "Sell price",
+      sortable: true,
+      render: (r) => `${r.sellPrice} DA`,
+    },
+    {
+      key: "actions",
+      title: "",
+      render: (r) => (
+        <div className="row-actions">
+          {can("AdjustStock") && (
+            <Button size="sm" variant="outline" onClick={() => setAdjusting(r)}>
+              Adjust
+            </Button>
+          )}
+          {can("ManageProducts") && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+                Edit
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
+  {r.isActive ? "Deactivate" : "Activate"}
+</Button>
+            </>
+          )}
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="page">
@@ -138,14 +196,26 @@ export default function ProductsPage() {
         <div>
           <div className="eyebrow">Operations / Inventory</div>
           <h1>Inventory</h1>
-          <p className="page-subtitle">Track stock levels and stay ahead of demand.</p>
+          <p className="page-subtitle">
+            Track stock levels and stay ahead of demand.
+          </p>
         </div>
         {can("ManageProducts") && (
-          <Button icon="+" onClick={() => setEditing({})}>Add product</Button>
+          <Button
+            icon="+"
+            onClick={() => {
+              setEditing({});
+            }}
+          >
+            Add product
+          </Button>
         )}
       </div>
 
-      <Card title="All products" subtitle="Manage and monitor your product stock.">
+      <Card
+        title="All products"
+        subtitle="Manage and monitor your product stock."
+      >
         <div className="toolbar">
           <div className="tabs">
             {tabs.map((t) => (
@@ -168,7 +238,11 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {error && <div className="login-error" style={{ margin: 16 }}>{error}</div>}
+        {error && (
+          <div className="login-error" style={{ margin: 16 }}>
+            {error}
+          </div>
+        )}
 
         <Table
           columns={columns}
@@ -180,26 +254,54 @@ export default function ProductsPage() {
       <Modal
         open={!!editing}
         title={editing?.id ? "Edit product" : "Add product"}
-        onClose={() => setEditing(null)}
+        onClose={() => {
+          setAdjusting(null);
+          setEditing(null);
+        }}
       >
         {editing && (
           <ProductForm
             key={editing.id ?? "new"}
             product={editing.id ? editing : null}
             onSubmit={handleSave}
-            onCancel={() => setEditing(null)}
+            onCancel={() => {
+              setAdjusting(null);
+              setEditing(null);
+            }}
+            saving={saving}
+          />
+        )}
+      </Modal>
+      <Modal
+        open={!!adjusting}
+        title="Adjust stock"
+        subtitle={adjusting?.name}
+        onClose={() => setAdjusting(null)}
+      >
+        {adjusting && (
+          <AdjustStockForm
+            key={adjusting.id}
+            product={adjusting}
+            onSubmit={handleAdjust}
+            onCancel={() => setAdjusting(null)}
             saving={saving}
           />
         )}
       </Modal>
 
       <ConfirmDialog
-        open={!!deactivating}
-        title="deactivate product"
-        message={`deactivate "${deactivating?.name}"? This can't be undone.`}
-        onConfirm={handleDeactivate}
-        onCancel={() => setDeactivating(null)}
-      />
+  open={!!toggling}
+  title={toggling?.isActive ? "Deactivate product" : "Activate product"}
+  message={
+    toggling?.isActive
+      ? `Deactivate "${toggling?.name}"? It won't be available for new sales or purchases.`
+      : `Activate "${toggling?.name}" again?`
+  }
+  confirmText={toggling?.isActive ? "Deactivate" : "Activate"}
+  confirmVariant={toggling?.isActive ? "danger" : "primary"}
+  onConfirm={handleToggle}
+  onCancel={() => setToggling(null)}
+/>
     </div>
   );
 }

@@ -9,11 +9,12 @@ namespace InventoryDB_DataAccess
     {
         public class UnitDTO
         {
-            public UnitDTO(int unitID, string name) { UnitID = unitID; Name = name; }
+            public UnitDTO(int unitID, string name, bool isActive) { UnitID = unitID; Name = name; IsActive = isActive; }
             public int UnitID { get; set; }
             public string Name { get; set; }
+            public bool IsActive { set; get; }
         }
-        public static bool GetUnitInfoByID(int UnitID, ref string Name)
+        public static bool GetUnitInfoByID(int UnitID, ref string Name, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
@@ -28,6 +29,7 @@ namespace InventoryDB_DataAccess
                 {
                     isFound = true;
                     Name = (string)reader["Name"];
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -35,7 +37,7 @@ namespace InventoryDB_DataAccess
             finally { connection.Close(); }
             return isFound;
         }
-        public static bool GetUnitInfoByName(string Name, ref int UnitID)
+        public static bool GetUnitInfoByName(string Name, ref int UnitID, ref bool IsActive)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
@@ -50,6 +52,7 @@ namespace InventoryDB_DataAccess
                 {
                     isFound = true;
                     UnitID = (int)reader["UnitID"];
+                    IsActive = (bool)reader["IsActive"];
                 }
                 reader.Close();
             }
@@ -96,12 +99,15 @@ namespace InventoryDB_DataAccess
             return (rowsAffected > 0);
         }
 
-        public static List<UnitDTO> GetAllUnits()
+        public static List<UnitDTO> GetAllUnits(int AccountID, bool OnlyActive = false)
         {
             var UnitsList = new List<UnitDTO>();
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = "SELECT * FROM Units";
+            string query = "SELECT * FROM Units WHERE AccountID = @AccountID AND (@OnlyActive = 0 OR IsActive = 1)";
             SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@AccountID", AccountID);
+            command.Parameters.AddWithValue("@OnlyActive", OnlyActive);
+
             try
             {
                 connection.Open();
@@ -110,7 +116,8 @@ namespace InventoryDB_DataAccess
                 {
                     UnitsList.Add(new UnitDTO(
                         (int)reader["UnitID"],
-                        (string)reader["Name"]
+                        (string)reader["Name"],
+                        (bool)reader["IsActive"]
                         ));
                 }
                 reader.Close();
@@ -172,6 +179,21 @@ namespace InventoryDB_DataAccess
             catch (Exception) { isFound = false; }
             finally { connection.Close(); }
             return isFound;
+        }
+        // Returns the NEW state: true = now active
+        public static bool ToggleUnitActive(int AccountID, int UnitID)
+        {
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_ToggleUnitActive", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@UnitID", UnitID);
+
+                connection.Open();
+                return (bool)command.ExecuteScalar();
+            }
         }
     }
 }

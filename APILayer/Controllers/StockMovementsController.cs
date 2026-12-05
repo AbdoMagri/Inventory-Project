@@ -57,7 +57,7 @@ namespace InventoryAPI.Controllers
                 return BadRequest("Invalid adjustment data.");
 
             string ErrorMessage = "";
-            int MovementID = clsStockMovement.AdjustStock(request.AccountID, request.UserID,
+            int MovementID = clsStockMovement.AdjustStock(AccountID, UserID,
                 request.ProductID, request.QtyChange, request.Note, ref ErrorMessage);
 
             if (MovementID == -1)

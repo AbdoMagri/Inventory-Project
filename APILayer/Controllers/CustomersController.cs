@@ -3,6 +3,8 @@ using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.Data.SqlClient;
 
 namespace InventoryAPI.Controllers
 {
@@ -13,9 +15,9 @@ namespace InventoryAPI.Controllers
     {
         [HttpGet("All", Name = "GetAllCustomers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public ActionResult<IEnumerable<clsCustomerData.CustomerDTO>> GetAllCustomers()
+        public ActionResult<IEnumerable<clsCustomerData.CustomerDTO>> GetAllCustomers(bool OnlyActive = false)
         {
-            return Ok(clsCustomer.GetAllCustomers(AccountID));
+            return Ok(clsCustomer.GetAllCustomers(AccountID, OnlyActive));
         }
 
         [HttpGet("{id:int}", Name = "GetCustomerByID")]
@@ -86,5 +88,31 @@ namespace InventoryAPI.Controllers
         //    else
         //        return NotFound("Customer Not found");
         //}
+        [Authorize(Roles = "Admin,Manager,Cashier")]
+        [HttpPatch("{id:int}/ToggleActive", Name = "ToggleCustomerActive")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult ToggleCustomerActive(int id)
+        {
+            if (id < 1)
+                return BadRequest("Invalid Customer data.");
+
+            int AccountID = int.Parse(User.FindFirstValue("AccountID")!);
+
+            try
+            {
+                bool isActive = clsCustomer.ToggleCustomerActive(AccountID, id);
+                return Ok(new { id, isActive });
+            }
+            catch (SqlException ex) when (ex.Number == 50082)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Could not update Customer.");
+            }
+        }
     }
 }
