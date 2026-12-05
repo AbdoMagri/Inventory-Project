@@ -1,0 +1,31 @@
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  padding: 0 18px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.dot.sales { background: var(--bar); }
+.dot.profit { background: var(--primary); }
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  height: 200px;
+  padding: var(--space-3) 18px var(--space-4);
+}
+.bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; gap: 3px; }
+.bar-fill { flex: 1; min-height: 2px; border-radius: 4px 4px 0 0; transition: height 0.3s ease; }
+.bar-fill.sales { background: var(--bar); }
+.bar-fill.profit { background: var(--primary); }
+.bar-label { font-size: var(--text-xs); color: var(--muted); }

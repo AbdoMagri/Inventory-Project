@@ -27,7 +27,7 @@ export default function SuppliersPage() {
   const load = () => {
     setLoading(true);
     getSuppliers()
-      .then((list) => setSuppliers(list.map((c) => ({ ...c, id: c.SupplierID }))))
+      .then((list) => setSuppliers(list.map((c) => ({ ...c, id: c.supplierID }))))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -39,10 +39,11 @@ export default function SuppliersPage() {
     [Suppliers, search]
   );
 
+
   const handleSave = async (data) => {
     setSaving(true);
     try {
-      if (editing.id) await updateSupplier(editing.id, data);
+      if (editing.supplierID) await updateSupplier(editing.supplierID, data);
       else await addSupplier(data);
       setEditing(null);
       load();
@@ -55,7 +56,7 @@ export default function SuppliersPage() {
 
   const handleToggle = async () => {
     try {
-      await toggleSupplier(toggling.id);
+      await toggleSupplier(toggling.supplierID);
       setToggling(null);
       load();
     } catch (e) {
@@ -71,7 +72,7 @@ export default function SuppliersPage() {
       render: (r) => (
         <div className="row-actions">
           <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>Delete</Button>
+          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>{r.isActive? "Deactivate": "Activate"}</Button>
         </div>
       ),
     },
@@ -112,13 +113,13 @@ export default function SuppliersPage() {
 
       <Modal
         open={!!editing}
-        title={editing?.id ? "Edit Supplier" : "Add Supplier"}
+        title={editing?.supplierID ? "Edit Supplier" : "Add Supplier"}
         onClose={() => setEditing(null)}
       >
         {editing && (
           <SupplierForm
-            key={editing.id ?? "new"}
-            Supplier={editing.id ? editing : null}
+            key={editing.supplierID ?? "new"}
+            Supplier={editing.supplierID ? editing : null}
             onSubmit={handleSave}
             onCancel={() => setEditing(null)}
             saving={saving}

@@ -9,9 +9,9 @@ namespace InventoryDB_DataAccess
     {
         public class SupplierDTO
         {
-            public SupplierDTO(int SupplierID, int accountID, string name, string phone, bool isActive)
+            public SupplierDTO(int supplierID, int accountID, string name, string phone, bool isActive)
             {
-                SupplierID = SupplierID; AccountID = accountID; Name = name; Phone = phone;
+                SupplierID = supplierID; AccountID = accountID; Name = name; Phone = phone;
                 IsActive = isActive;
             }
             public int SupplierID { get; set; }

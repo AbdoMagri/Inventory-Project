@@ -8,8 +8,7 @@
     }
     public class MakeSaleRequest
     {
-        public int AccountID { get; set; }
-        public int UserID { get; set; }
+
         public int? CustomerID { get; set; }
         public List<SaleItemRequest> Items { get; set; } = new();
     }
@@ -22,8 +21,7 @@
     }
     public class MakePurchaseRequest
     {
-        public int AccountID { get; set; }
-        public int UserID { get; set; }
+
         public int SupplierID { get; set; }
         public List<PurchaseItemRequest> Items { get; set; } = new();
     }

@@ -6,6 +6,36 @@ namespace InventoryDB_DataAccess
 {
     public class clsDashboardData
     {
+
+        public class DashboardSummaryDTO
+        {
+            public decimal TodaySales { get; set; }
+            public decimal? TodayProfit { get; set; }
+
+            public decimal MonthSales { get; set; }
+            public decimal? MonthProfit { get; set; }
+
+            public int ProductsCount { get; set; }
+            public int LowStockCount { get; set; }
+
+            public decimal? StockValue { get; set; }
+        }
+
+        public class SalesByDayDTO
+        {
+            public DateTime Date { get; set; }
+            public decimal Sales { get; set; }
+            public decimal? Profit { get; set; }
+        }
+
+        public class TopProductDTO
+        {
+            public int ProductID { get; set; }
+            public string ProductName { get; set; }
+            public int QuantitySold { get; set; }
+            public decimal? Revenue { get; set; }
+            public decimal? Profit { get; set; }
+        }
         private static List<Dictionary<string, object?>> _Execute(
             string ProcName, int AccountID, int? UserID, int? Days, int? Top)
         {
@@ -51,25 +81,117 @@ namespace InventoryDB_DataAccess
             return results;
         }
 
-        public static List<Dictionary<string, object?>> GetSummary(
-            int AccountID, int? UserID)
+        public static DashboardSummaryDTO GetSummary(int accountID, int? userID)
         {
-            return _Execute(
-                "sp_Dashboard_Summary", AccountID, UserID, null, null);
+            var summary = new DashboardSummaryDTO();
+
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_Dashboard_Summary", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", accountID);
+                command.Parameters.AddWithValue(
+                    "@UserID",
+                    (object?)userID ?? DBNull.Value
+                );
+
+                connection.Open();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        summary.TodaySales = Convert.ToDecimal(reader["TodaySales"]);
+                        summary.TodayProfit = Convert.ToDecimal(reader["TodayProfit"]);
+
+                        summary.MonthSales = Convert.ToDecimal(reader["MonthSales"]);
+                        summary.MonthProfit = Convert.ToDecimal(reader["MonthProfit"]);
+
+                        summary.ProductsCount = Convert.ToInt32(reader["ProductsCount"]);
+                        summary.LowStockCount = Convert.ToInt32(reader["LowStockCount"]);
+
+                        summary.StockValue = Convert.ToDecimal(reader["StockValue"]);
+                    }
+                }
+            }
+
+            return summary;
         }
 
-        public static List<Dictionary<string, object?>> GetSalesByDay(
-            int AccountID, int? UserID, int Days)
+        public static List<SalesByDayDTO> GetSalesByDay(
+    int AccountID, int? UserID, int Days)
         {
-            return _Execute(
-                "sp_Dashboard_SalesByDay", AccountID, UserID, Days, null);
+            var result = new List<SalesByDayDTO>();
+
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_Dashboard_SalesByDay", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@UserID", (object?)UserID ?? DBNull.Value);
+                command.Parameters.AddWithValue("@Days", Days);
+
+                connection.Open();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        result.Add(new SalesByDayDTO
+                        {
+                            Date = Convert.ToDateTime(reader["SaleDay"]),
+                            Sales = Convert.ToDecimal(reader["TotalSales"]),
+                            Profit = reader["Profit"] == DBNull.Value
+                                ? null
+                                : Convert.ToDecimal(reader["Profit"])
+                        });
+                    }
+                }
+            }
+
+            return result;
         }
 
-        public static List<Dictionary<string, object?>> GetTopProducts(
-            int AccountID, int? UserID, int Days, int Top)
+        public static List<TopProductDTO> GetTopProducts(
+    int AccountID, int? UserID, int Days, int Top)
         {
-            return _Execute(
-                "sp_Dashboard_TopProducts", AccountID, UserID, Days, Top);
+            var result = new List<TopProductDTO>();
+
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            using (SqlCommand command = new SqlCommand("sp_Dashboard_TopProducts", connection))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.AddWithValue("@AccountID", AccountID);
+                command.Parameters.AddWithValue("@UserID", (object?)UserID ?? DBNull.Value);
+                command.Parameters.AddWithValue("@Days", Days);
+                command.Parameters.AddWithValue("@Top", Top);
+
+                connection.Open();
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        result.Add(new TopProductDTO
+                        {
+                            ProductID = Convert.ToInt32(reader["ProductID"]),
+                            ProductName = reader["Name"].ToString()!,
+                            QuantitySold = Convert.ToInt32(reader["QtySold"]),
+                            Revenue = reader["Revenue"] == DBNull.Value
+                                ? null
+                                : Convert.ToDecimal(reader["Profit"]),
+                            Profit = reader["Profit"] == DBNull.Value
+                                ? null
+                                : Convert.ToDecimal(reader["Profit"])
+                        });
+                    }
+                }
+            }
+
+            return result;
         }
 
         public static List<Dictionary<string, object?>> GetRecentSales(

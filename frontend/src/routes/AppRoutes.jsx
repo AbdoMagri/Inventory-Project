@@ -8,6 +8,12 @@ import UnitsPage from "../pages/Units/UnitsPage";
 import ComingSoon from "../components/ComingSoon";
 import SuppliersPage from "../pages/Suppliers/SuppliersPage";
 import CustomersPage from "../pages/Customers/CustomersPage";
+import PurchasesPage from "../pages/Purchases/PurchasesPage";
+import NewPurchasePage from "../pages/Purchases/NewPurchasePage";
+import SalesPage from "../pages/Sales/SalesPage";
+import NewSalePage from "../pages/Sales/NewSalePage";
+import StockLogPage from "../pages/StockLog/StockLogPage";
+import DashboardPage from "../pages/Dashboard/DashboardPage";
 
 export default function AppRoutes() {
   return (
@@ -23,15 +29,18 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
-<Route path="dashboard" element={<ComingSoon title="Overview" />} />
+<Route path="dashboard" element={<DashboardPage />} />
 <Route path="products" element={
   <ProtectedRoute permission="ManageProducts"><ProductsPage /></ProtectedRoute>
 } />
 <Route path="sales" element={
-  <ProtectedRoute permission={["MakeSale", "ViewAllSales"]}><ComingSoon title="Sales" /></ProtectedRoute>
+  <ProtectedRoute permission={["MakeSale", "ViewAllSales"]}><SalesPage /></ProtectedRoute>
+} />
+<Route path="sales/new" element={
+  <ProtectedRoute permission="MakeSale"><NewSalePage /></ProtectedRoute>
 } />
 <Route path="stock-log" element={
-  <ProtectedRoute permission="ViewStockLog"><ComingSoon title="Stock log" /></ProtectedRoute>
+  <ProtectedRoute permission="ViewStockLog"><StockLogPage /></ProtectedRoute>
 } />
 <Route path="customers" element={
   <ProtectedRoute permission="ManageCustomers"><CustomersPage /></ProtectedRoute>
@@ -39,7 +48,12 @@ export default function AppRoutes() {
 <Route path="settings" element={
   <ProtectedRoute permission="EditAccount"><ComingSoon title="Settings" /></ProtectedRoute>
 } />
-<Route path="purchases" element={<ComingSoon title="Purchases" />} />
+<Route path="purchases" element={
+  <ProtectedRoute permission={["ViewPurchases", "MakePurchase"]}><PurchasesPage /></ProtectedRoute>
+} />
+<Route path="purchases/new" element={
+  <ProtectedRoute permission="MakePurchase"><NewPurchasePage /></ProtectedRoute>
+} />
 <Route path="categories" element={
   <ProtectedRoute permission="ManageCategories"><CategoriesPage /></ProtectedRoute>
 } />

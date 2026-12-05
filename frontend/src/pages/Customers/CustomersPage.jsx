@@ -27,7 +27,7 @@ export default function CustomersPage() {
   const load = () => {
     setLoading(true);
     getCustomers()
-      .then((list) => setCustomers(list.map((c) => ({ ...c, id: c.CustomerID }))))
+      .then((list) => setCustomers(list.map((c) => ({ ...c, id: c.customerID }))))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -42,7 +42,7 @@ export default function CustomersPage() {
   const handleSave = async (data) => {
     setSaving(true);
     try {
-      if (editing.id) await updateCustomer(editing.id, data);
+      if (editing.customerID) await updateCustomer(editing.customerID, data);
       else await addCustomer(data);
       setEditing(null);
       load();
@@ -55,7 +55,7 @@ export default function CustomersPage() {
 
   const handleToggle = async () => {
     try {
-      await toggleCustomer(toggling.id);
+      await toggleCustomer(toggling.customerID);
       setToggling(null);
       load();
     } catch (e) {
@@ -112,13 +112,13 @@ export default function CustomersPage() {
 
       <Modal
         open={!!editing}
-        title={editing?.id ? "Edit Customer" : "Add Customer"}
+        title={editing?.customerID ? "Edit Customer" : "Add Customer"}
         onClose={() => setEditing(null)}
       >
         {editing && (
           <CustomerForm
-            key={editing.id ?? "new"}
-            Customer={editing.id ? editing : null}
+            key={editing.customerID ?? "new"}
+            Customer={editing.customerID ? editing : null}
             onSubmit={handleSave}
             onCancel={() => setEditing(null)}
             saving={saving}

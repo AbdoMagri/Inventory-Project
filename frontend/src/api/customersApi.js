@@ -1,7 +1,7 @@
 import { api } from "./client";
 
 export const getCustomers = (onlyActive = false) =>
-  api.get("/Categories/All", { OnlyActive: onlyActive });
+  api.get("/Customers/All", { OnlyActive: onlyActive });
 export const getCustomerById = (id) => api.get(`/Customers/${id}`);
 export const addCustomer = (c) => api.post("/Customers", c);
 export const updateCustomer = (id, c) => api.put(`/Customers/${id}`, c);

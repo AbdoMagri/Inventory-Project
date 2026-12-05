@@ -3,7 +3,7 @@ import Input from "../../components/Input";
 import Button from "../../components/Button";
 
 export default function CustomerForm({ Customer, onSubmit, onCancel, saving }) {
-  const [name, setName] = useState(Customer?.Name ?? "");
+  const [name, setName] = useState(Customer?.name ?? "");
 
   const handleSubmit = (e) => {
     e.preventDefault();

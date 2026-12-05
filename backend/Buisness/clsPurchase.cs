@@ -63,13 +63,13 @@ namespace InventoryDB_Business
         //        this.PurchaseDate, this.Total);
         //}
 
-        public static clsPurchase Find(int PurchaseID)
+        public static clsPurchase Find(int PurchaseID, int AccountID)
         {
-            int AccountID = -1, SupplierID = -1, UserID = -1;
+            int SupplierID = -1, UserID = -1;
             DateTime PurchaseDate = DateTime.Now;
             decimal Total = 0;
 
-            if (clsPurchaseData.GetPurchaseInfoByID(PurchaseID, ref AccountID, ref SupplierID,
+            if (clsPurchaseData.GetPurchaseInfoByID(PurchaseID, AccountID, ref SupplierID,
                 ref UserID, ref PurchaseDate, ref Total))
                 return new clsPurchase(PurchaseID, AccountID, SupplierID, UserID, PurchaseDate, Total);
             else

@@ -54,7 +54,7 @@ namespace InventoryAPI.Controllers
             }).ToList();
 
             string ErrorMessage = "";
-            int SaleID = clsSale.MakeSale(request.AccountID, request.UserID, request.CustomerID, Items, ref ErrorMessage);
+            int SaleID = clsSale.MakeSale(AccountID, UserID, request.CustomerID, Items, ref ErrorMessage);
 
             if (SaleID == -1)
                 return BadRequest(ErrorMessage);   // e.g. "Insufficient stock for one or more products."

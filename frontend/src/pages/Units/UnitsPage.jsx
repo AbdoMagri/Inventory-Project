@@ -42,7 +42,7 @@ export default function UnitsPage() {
   const handleSave = async (data) => {
     setSaving(true);
     try {
-      if (editing.id) await updateUnit(editing.id, data);
+      if (editing.unitID) await updateUnit(editing.unitID, data);
       else await addUnit(data);
       setEditing(null);
       load();
@@ -55,7 +55,7 @@ export default function UnitsPage() {
 
   const handleToggle = async () => {
     try {
-      await toggleUnit(toggling.id);
+      await toggleUnit(toggling.unitID);
       setToggling(null);
       load();
     } catch (e) {
@@ -112,13 +112,13 @@ export default function UnitsPage() {
 
       <Modal
         open={!!editing}
-        title={editing?.id ? "Edit Unit" : "Add Unit"}
+        title={editing?.unitID ? "Edit Unit" : "Add Unit"}
         onClose={() => setEditing(null)}
       >
         {editing && (
           <UnitForm
-            key={editing.id ?? "new"}
-            Unit={editing.id ? editing : null}
+            key={editing.unitID ?? "new"}
+            Unit={editing.unitID ? editing : null}
             onSubmit={handleSave}
             onCancel={() => setEditing(null)}
             saving={saving}

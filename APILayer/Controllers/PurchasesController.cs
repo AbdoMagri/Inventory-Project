@@ -25,14 +25,12 @@ namespace InventoryAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<clsPurchaseData.PurchaseDTO> GetPurchaseById(int AccountId, int id)
+        public ActionResult<clsPurchaseData.PurchaseDTO> GetPurchaseById( int id)
         {
             if (id < 1)
                 return BadRequest($"Not accepted ID {id}");
 
-            clsPurchase Purchase = clsPurchase.Find(id);
-            if (Purchase == null || Purchase.AccountID != AccountId)
-                return NotFound($"Purchase with ID {id} not found.");
+            clsPurchase Purchase = clsPurchase.Find(id, AccountID);
 
             return Ok(Purchase.DTO);
         }
@@ -53,7 +51,7 @@ namespace InventoryAPI.Controllers
             }).ToList();
 
             string ErrorMessage = "";
-            int PurchaseID = clsPurchase.MakePurchase(request.AccountID, request.UserID, request.SupplierID, Items, ref ErrorMessage);
+            int PurchaseID = clsPurchase.MakePurchase(AccountID, UserID, request.SupplierID, Items, ref ErrorMessage);
 
             if (PurchaseID == -1)
                 return BadRequest(ErrorMessage);
@@ -62,7 +60,7 @@ namespace InventoryAPI.Controllers
     "GetPurchaseByID",
     new
     {
-        AccountId = request.AccountID,
+        AccountId = AccountID,
         id = PurchaseID
     },
     new { PurchaseID });

@@ -1,0 +1,11 @@
+.log-filters {
+  display: grid;
+  grid-template-columns: 1fr 180px 160px 160px;
+  gap: var(--space-3);
+  align-items: end;
+  padding: 0 18px;
+}
+.log-filters .field { margin-bottom: var(--space-3); }
+
+.change-pos { color: var(--ok-text); }
+.change-neg { color: var(--bad-text); }

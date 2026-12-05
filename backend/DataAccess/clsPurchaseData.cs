@@ -28,29 +28,30 @@ namespace InventoryDB_DataAccess
         public class PurchaseListDTO
         {
             public int PurchaseID { get; set; }
-            public string CustomerName { get; set; }
+            public string SupplierName { get; set; }
             public string UserName { get; set; }
             public DateTime PurchaseDate { get; set; }
             public decimal Total { get; set; }
 
-            public PurchaseListDTO(int purchaseID, string CustomerName,
+            public PurchaseListDTO(int purchaseID, string supplierName,
                 string userName, DateTime purchaseDate, decimal total)
             {
                 PurchaseID = purchaseID;
-                CustomerName = CustomerName;
+                SupplierName = supplierName;
                 UserName = userName;
                 PurchaseDate = purchaseDate;
                 Total = total;
             }
         }
-        public static bool GetPurchaseInfoByID(int PurchaseID, ref int AccountID, ref int CustomerID,
+        public static bool GetPurchaseInfoByID(int PurchaseID, int AccountID, ref int CustomerID,
             ref int UserID, ref DateTime PurchaseDate, ref decimal Total)
         {
             bool isFound = false;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
-            string query = "SELECT * FROM Purchases WHERE PurchaseID = @PurchaseID";
+            string query = "SELECT * FROM Purchases WHERE PurchaseID = @PurchaseID and AccountID = @AccountID";
             SqlCommand command = new SqlCommand(query, connection);
             command.Parameters.AddWithValue("@PurchaseID", PurchaseID);
+            command.Parameters.AddWithValue("@AccountID", AccountID);
             try
             {
                 connection.Open();
@@ -129,12 +130,12 @@ namespace InventoryDB_DataAccess
                 clsDataAccessSettings.ConnectionString);
 
             string query = @"SELECT p.PurchaseID,
-                            CustomerName = s.Name,
+                            SupplierName = s.Name,
                             UserName = u.UserName,
                             p.PurchaseDate, p.Total
                      FROM Purchases p
-                     INNER JOIN Customers s
-                        ON p.CustomerID = s.CustomerID
+                     INNER JOIN Suppliers s
+                        ON p.SupplierID = s.SupplierID
                      INNER JOIN Users u
                         ON p.UserID = u.UserID
                      WHERE p.AccountID = @AccountID
@@ -153,7 +154,7 @@ namespace InventoryDB_DataAccess
                 {
                     purchases.Add(new PurchaseListDTO(
                         (int)reader["PurchaseID"],
-                        reader["CustomerName"].ToString(),
+                        reader["SupplierName"].ToString(),
                         reader["UserName"].ToString(),
                         (DateTime)reader["PurchaseDate"],
                         (decimal)reader["Total"]
@@ -209,7 +210,7 @@ namespace InventoryDB_DataAccess
             finally { connection.Close(); }
             return isFound;
         }
-        public static int MakePurchase(int AccountID, int UserID, int CustomerID,
+        public static int MakePurchase(int AccountID, int UserID, int SupplierID,
     DataTable Items, ref string ErrorMessage)
         {
             int PurchaseID = -1;
@@ -219,7 +220,7 @@ namespace InventoryDB_DataAccess
 
             command.Parameters.AddWithValue("@AccountID", AccountID);
             command.Parameters.AddWithValue("@UserID", UserID);
-            command.Parameters.AddWithValue("@CustomerID", CustomerID);
+            command.Parameters.AddWithValue("@SupplierID", SupplierID);
 
             SqlParameter itemsParam = command.Parameters.AddWithValue("@Items", Items);
             itemsParam.SqlDbType = SqlDbType.Structured;

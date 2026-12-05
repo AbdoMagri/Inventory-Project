@@ -1,7 +1,7 @@
 import { api } from "./client";
 
 export const getSuppliers = (onlyActive = false) =>
-  api.get("/Categories/All", { OnlyActive: onlyActive });
+  api.get("/Suppliers/All", { OnlyActive: onlyActive });
 export const getSupplierById = (id) => api.get(`/Suppliers/${id}`);
 export const addSupplier = (c) => api.post("/Suppliers", c);
 export const updateSupplier = (id, c) => api.put(`/Suppliers/${id}`, c);

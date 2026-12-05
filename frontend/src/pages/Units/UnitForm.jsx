@@ -3,7 +3,7 @@ import Input from "../../components/Input";
 import Button from "../../components/Button";
 
 export default function UnitForm({ Unit, onSubmit, onCancel, saving }) {
-  const [name, setName] = useState(Unit?.Name ?? "");
+  const [name, setName] = useState(Unit?.name ?? "");
 
   const handleSubmit = (e) => {
     e.preventDefault();

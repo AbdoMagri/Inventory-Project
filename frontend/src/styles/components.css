@@ -244,3 +244,6 @@
    ========================================================= */
 
 select.input { appearance: auto; cursor: pointer; }
+
+.modal-lg { max-width: 720px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }

@@ -38,6 +38,9 @@ export default function CategoriesPage() {
     () => categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),
     [categories, search]
   );
+  useEffect(() => {
+  console.log(editing);
+}, [editing]);
 
   const handleSave = async (data) => {
     setSaving(true);
