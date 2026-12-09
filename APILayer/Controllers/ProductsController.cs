@@ -8,18 +8,27 @@ using System.Security.Claims;
 
 namespace InventoryAPI.Controllers
 {
-    [Authorize(Roles = "Admin,Manager,Storekeeper")]
+    [Authorize]
     [Route("api/Products")]
     [ApiController]
     public class ProductsController : AppControllerBase
     {
+
+        [Authorize(Roles = "Admin,Manager,Storekeeper,Cashier")]
         [HttpGet("All", Name = "GetAllProducts")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<IEnumerable<clsProductData.ProductDTO>> GetAllProducts()
         {
             return Ok(clsProduct.GetAllProducts(AccountID));
         }
-
+        //[Authorize(Roles = "Admin,Manager,Storekeeper,Cashier")]
+        //[HttpGet("AvailableToSale", Name = "GetProductsAvailableToSale")]
+        //[ProducesResponseType(StatusCodes.Status200OK)]
+        //public ActionResult<IEnumerable<clsProductData.ProductDTO>> GetAvailableProductsForSale()
+        //{
+        //    return Ok(clsProduct.GetAvailableProductsForSale(AccountID));
+        //}
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("LowStock", Name = "GetLowStockProducts")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult GetLowStockProducts(int AccountID)
@@ -27,6 +36,7 @@ namespace InventoryAPI.Controllers
             return Ok(clsProduct.GetLowStockProducts(AccountID));
         }
 
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("{CurrentAccountID:int},{id:int}", Name = "GetProductByID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -44,6 +54,7 @@ namespace InventoryAPI.Controllers
             return Ok(Product.DTO);
         }
 
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("BySKU", Name = "GetProductBySKU")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -60,7 +71,7 @@ namespace InventoryAPI.Controllers
             return Ok(Product.DTO);
         }
 
-
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpPost("AddProduct", Name = "AddProduct")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -105,7 +116,7 @@ namespace InventoryAPI.Controllers
             return StatusCode(201, productDTO);
         }
 
-
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         // Quantity is not updated here, it only changes through sales, purchases and stock adjustments
         [HttpPut("{id:int}", Name = "UpdateProduct")]
         [ProducesResponseType(StatusCodes.Status200OK)]

@@ -147,9 +147,10 @@ namespace InventoryAPI.Controllers
         [HttpGet]
         public IActionResult Get()
         {
+            clsUser user = clsUser.FindByUserID(UserID);
 
-            int? scope = HasPermission(UserID,enPermission.ViewAllSales) ? null : UserID;
-            bool showCost = HasPermission(UserID ,enPermission.ViewCostAndProfit);
+            int? scope = HasPermission(user.RoleID,enPermission.ViewAllSales) ? null : UserID;
+            bool showCost = HasPermission(user.RoleID, enPermission.ViewCostAndProfit);
 
             var summary = clsDashboard.GetSummary(AccountID, scope);
             var salesByDay = clsDashboard.GetSalesByDay(AccountID, scope, 7);

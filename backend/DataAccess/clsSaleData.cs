@@ -164,6 +164,59 @@ namespace InventoryDB_DataAccess
 
             return sales;
         }
+        public static List<SaleDTO> GetCashierOnlySales(int AccountID)
+        {
+            List<SaleDTO> sales = new List<SaleDTO>();
+
+            SqlConnection connection = new SqlConnection(
+                clsDataAccessSettings.ConnectionString);
+
+            string query = @"SELECT s.SaleID,
+                            CustomerName = ISNULL(c.Name, 'Walk-in'),
+                            UserName = u.UserName,
+                            s.SaleDate, s.Total
+                     FROM Sales s
+                     LEFT JOIN Customers c
+                        ON s.CustomerID = c.CustomerID
+                     INNER JOIN Users u
+                        ON s.UserID = u.UserID
+                     WHERE s.AccountID = 1 and u.RoleID = 3
+                     ORDER BY s.SaleDate DESC";
+
+            SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@AccountID", AccountID);
+
+            try
+            {
+                connection.Open();
+
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    sales.Add(new SaleDTO(
+
+                         (int)reader["SaleID"],
+                        reader["CustomerName"].ToString(),
+                        reader["UserName"].ToString(),
+                        (DateTime)reader["SaleDate"],
+                        (decimal)reader["Total"]
+                    ));
+                }
+
+                reader.Close();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
+
+            return sales;
+        }
 
         //public static bool DeleteSale(int SaleID)
         //{

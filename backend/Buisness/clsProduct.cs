@@ -179,6 +179,10 @@ namespace InventoryDB_Business
         {
             return clsProductData.GetAllProducts(AccountID);
         }
+        //public static List<clsProductData.ProductSaleDTO> GetAvailableProductsForSale(int AccountID)
+        //{
+        //    return clsProductData.GetAvailableProductsForSale(AccountID);
+        //}
 
         public static List<clsProductData.LowStockProductDTO> GetLowStockProducts(int AccountID)
         {

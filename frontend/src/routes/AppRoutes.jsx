@@ -14,6 +14,7 @@ import SalesPage from "../pages/Sales/SalesPage";
 import NewSalePage from "../pages/Sales/NewSalePage";
 import StockLogPage from "../pages/StockLog/StockLogPage";
 import DashboardPage from "../pages/Dashboard/DashboardPage";
+import UsersPage from "../pages/Users/UsersPage";
 
 export default function AppRoutes() {
   return (
@@ -63,7 +64,9 @@ export default function AppRoutes() {
 <Route path="suppliers" element={
   <ProtectedRoute permission="ManageSuppliers"><SuppliersPage /></ProtectedRoute>
 } />
-<Route path="users" element={<ComingSoon title="Users" />} />
+<Route path="users" element={
+  <ProtectedRoute permission="ManageUsers"><UsersPage /></ProtectedRoute>
+} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

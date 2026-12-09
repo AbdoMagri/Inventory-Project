@@ -12,6 +12,7 @@ namespace InventoryAPI.Controllers
     [ApiController]
     public class StockMovementsController : AppControllerBase
     {
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("All", Name = "GetAllMovements")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<IEnumerable<clsStockMovementData.StockMovementDTO>> GetAllMovements()
@@ -19,6 +20,8 @@ namespace InventoryAPI.Controllers
             return Ok(clsStockMovement.GetAllMovements(AccountID));
         }
 
+
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("Product/{productID:int}", Name = "GetMovementsByProduct")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -30,6 +33,8 @@ namespace InventoryAPI.Controllers
             return Ok(clsStockMovement.GetMovementsByProductID(productID));
         }
 
+
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpGet("{id:int}", Name = "GetMovementByID")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -67,6 +72,7 @@ namespace InventoryAPI.Controllers
         }
 
         // physical count: send what you counted, the difference is calculated for you
+        [Authorize(Roles = "Admin,Manager,Storekeeper")]
         [HttpPost("AdjustToCount", Name = "AdjustStockToCount")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

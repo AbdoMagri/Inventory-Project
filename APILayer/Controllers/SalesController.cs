@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace InventoryAPI.Controllers
 {
@@ -12,11 +13,14 @@ namespace InventoryAPI.Controllers
     [ApiController]
     public class SalesController : AppControllerBase
     {
-        [Authorize(Roles = "Admin,Manager")]
+        [Authorize(Roles = "Admin,Manager,Cashier")]
         [HttpGet("All", Name = "GetAllSales")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public ActionResult<IEnumerable<clsSaleData.SaleDTO>> GetAllSales()
         {
+            if (User.FindFirstValue(ClaimTypes.Role) == "Cashier")
+                return Ok(clsSale.GetCashierOnlySales(AccountID));
             return Ok(clsSale.GetAllSales(AccountID));
         }
 

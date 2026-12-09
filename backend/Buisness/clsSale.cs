@@ -121,6 +121,10 @@ namespace InventoryDB_Business
         {
             return clsSaleData.GetAllSales(AccountID);
         }
+        public static List<SaleDTO> GetCashierOnlySales(int AccountID)
+        {
+            return clsSaleData.GetCashierOnlySales(AccountID);
+        }
 
         public static bool isSaleExist(int SaleID)
         {

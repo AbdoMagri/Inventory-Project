@@ -88,6 +88,21 @@ namespace InventoryDB_DataAccess
                 Quantity = quantity;
             }
         }
+        public class ProductSaleDTO
+        {
+            public int ProductID { get; set; }
+            public string Name { get; set; }
+            public string SKU { get; set; }
+
+
+            public ProductSaleDTO(int productID, string name, string sKU)
+            {
+                ProductID = productID;
+                Name = name;
+                SKU = sKU;
+            }
+        }
+
         public static bool GetProductInfoByID(int ProductID, ref int AccountID, ref int? CategoryID,
             ref int UnitID, ref string Name, ref string SKU, ref decimal CostPrice,
             ref decimal SellPrice, ref int MinStock, ref int Quantity, ref bool IsActive, ref string ImagePath)
@@ -309,6 +324,48 @@ namespace InventoryDB_DataAccess
             catch (Exception)
             {
                 throw;
+            }
+            finally
+            {
+                connection.Close();
+            }
+
+            return products;
+        }
+        public static List<ProductSaleDTO> GetAvailableProductsForSale(int AccountID)
+        {
+            List<ProductSaleDTO> products = new List<ProductSaleDTO>();
+
+            SqlConnection connection = new SqlConnection(
+                clsDataAccessSettings.ConnectionString);
+
+            string query = @"
+        SELECT ProductID, Name, SKU
+        FROM Products
+        WHERE AccountID = @AccountID
+          AND IsActive = 1
+          AND Quantity > 0
+        ORDER BY Name";
+
+            SqlCommand command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@AccountID", AccountID);
+
+            try
+            {
+                connection.Open();
+
+                SqlDataReader reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    products.Add(new ProductSaleDTO(
+                        (int)reader["ProductID"],
+                        reader["Name"].ToString(),
+                        reader["SKU"].ToString()
+                    ));
+                }
+
+                reader.Close();
             }
             finally
             {

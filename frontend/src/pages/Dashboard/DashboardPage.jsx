@@ -15,30 +15,67 @@ export default function DashboardPage() {
   const sawAll = user.permissions?.includes("ViewAllSales");
 
   useEffect(() => {
-    getDashboard().then(setData).catch((e) => setError(e.message));
+    getDashboard()
+      .then(setData)
+      .catch((e) => setError(e.message));
   }, []);
 
-  if (error) return <div className="page"><div className="login-error">{error}</div></div>;
+  if (error)
+    return (
+      <div className="page">
+        <div className="login-error">{error}</div>
+      </div>
+    );
   if (!data) return <div className="page muted">Loading...</div>;
 
   const { summary: s, salesByDay, topProducts, recentSales } = data;
   const hasProfit = s.todayProfit != null;
-  const max = Math.max(...salesByDay.map((d) => d.totalSales), 1);
+  const max = Math.max(...salesByDay.map((d) => d.sales), 1);
   const scopeNote = sawAll ? "" : " (your sales only)";
 
   const topColumns = [
-    { key: "name", title: "Product", render: (r) => <strong>{r.ProductName}</strong> },
-    { key: "qtySold", title: "Sold" },
+    {
+      key: "name",
+      title: "Product",
+      render: (r) => <strong>{r.productName}</strong>,
+    },
+    {
+      key: "qtySold",
+      title: "Sold",
+      render: (r) => <strong>{r.quantitySold}</strong>,
+    },
     { key: "revenue", title: "Revenue", render: (r) => money(r.revenue) },
-    ...(hasProfit ? [{ key: "profit", title: "Profit", render: (r) => money(r.profit) }] : []),
+    ...(hasProfit
+      ? [{ key: "profit", title: "Profit", render: (r) => money(r.profit) }]
+      : []),
   ];
 
   const recentColumns = [
-    { key: "saleID", title: "#", render: (r) => <span className="mono">SL-{r.saleID}</span> },
-    { key: "customerName", title: "Customer" },
-    { key: "userName", title: "By" },
-    { key: "saleDate", title: "Date", render: (r) => shortDateTime(r.saleDate) },
-    { key: "total", title: "Total", render: (r) => <strong>{money(r.total)}</strong> },
+    {
+      key: "saleID",
+      title: "#",
+      render: (r) => <span className="mono">SL-{r.SaleID}</span>,
+    },
+    {
+      key: "customerName",
+      title: "Customer",
+      render: (r) => <strong>{r.CustomerName}</strong>,
+    },
+    {
+      key: "userName",
+      title: "By",
+      render: (r) => <strong>{r.UserName}</strong>,
+    },
+    {
+      key: "saleDate",
+      title: "Date",
+      render: (r) => shortDateTime(r.SaleDate),
+    },
+    {
+      key: "total",
+      title: "Total",
+      render: (r) => <strong>{money(r.total)}</strong>,
+    },
   ];
 
   return (
@@ -68,11 +105,21 @@ export default function DashboardPage() {
           <StatCard
             label="Active products"
             value={s.productsCount}
-            note={`${s.lowStockCount} low on stock`}
+            note={
+              <>
+                <div>{s.lowStockCount} low on stock</div>
+                <div>{s.outOfStock} out of stock</div>
+              </>
+            }
             icon="▣"
           />
           {s.stockValue != null && (
-            <StatCard label="Stock value" value={money(s.stockValue)} note="At cost price" icon="∿" />
+            <StatCard
+              label="Stock value"
+              value={money(s.stockValue)}
+              note="At cost price"
+              icon="∿"
+            />
           )}
         </div>
       </Card>
@@ -80,20 +127,36 @@ export default function DashboardPage() {
       <div className="dash-grid">
         <Card title="Sales" subtitle="Last 7 days">
           <div className="legend">
-            <span><i className="dot sales" /> Sales</span>
-            {hasProfit && <span><i className="dot profit" /> Profit</span>}
+            <span>
+              <i className="dot sales" /> Sales
+            </span>
+            {hasProfit && (
+              <span>
+                <i className="dot profit" /> Profit
+              </span>
+            )}
           </div>
           <div className="bars">
             {salesByDay.map((d) => (
-              <div key={d.saleDay} className="bar-col" title={money(d.totalSales)}>
+              <div key={d.date} className="bar-col" title={money(d.sales)}>
                 <div className="bar-track">
-                  <div className="bar-fill sales" style={{ height: `${(d.totalSales / max) * 100}%` }} />
+                  <div
+                    className="bar-fill sales"
+                    style={{ height: `${(d.sales / max) * 100}%` }}
+                  />
                   {hasProfit && (
-                    <div className="bar-fill profit" style={{ height: `${(Math.max(d.profit, 0) / max) * 100}%` }} />
+                    <div
+                      className="bar-fill profit"
+                      style={{
+                        height: `${(Math.max(d.profit, 0) / max) * 100}%`,
+                      }}
+                    />
                   )}
                 </div>
                 <span className="bar-label">
-                  {new Date(d.saleDay).toLocaleDateString(undefined, { weekday: "short" })}
+                  {new Date(d.date).toLocaleDateString(undefined, {
+                    weekday: "short",
+                  })}
                 </span>
               </div>
             ))}

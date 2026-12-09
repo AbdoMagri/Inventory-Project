@@ -17,6 +17,7 @@ namespace InventoryDB_DataAccess
 
             public int ProductsCount { get; set; }
             public int LowStockCount { get; set; }
+            public int OutOfStock { get; set; }
 
             public decimal? StockValue { get; set; }
         }
@@ -110,6 +111,7 @@ namespace InventoryDB_DataAccess
 
                         summary.ProductsCount = Convert.ToInt32(reader["ProductsCount"]);
                         summary.LowStockCount = Convert.ToInt32(reader["LowStockCount"]);
+                        summary.OutOfStock = Convert.ToInt32(reader["OutOfStock"]);
 
                         summary.StockValue = Convert.ToDecimal(reader["StockValue"]);
                     }

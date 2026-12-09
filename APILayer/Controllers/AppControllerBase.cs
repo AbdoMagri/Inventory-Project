@@ -7,5 +7,6 @@ namespace InventoryAPI.Controllers
     {
         protected int AccountID => int.Parse(User.FindFirstValue("AccountID")!);
         protected int UserID => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
     }
 }
