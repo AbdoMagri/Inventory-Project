@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Auth } from "../../context/AuthContext"; // use the name your AuthContext exports
-import { getUsers, addUser, updateUser, toggleUser, resetPassword } from "../../api/usersApi";
+import { getUsers, addUser, updateUser, toggleUser, ChangePassword } from "../../api/usersApi";
 import Card from "../../components/Card";
 import Table from "../../components/Table";
 import Button from "../../components/Button";
@@ -30,13 +30,13 @@ export default function UsersPage() {
 
   const [editing, setEditing] = useState(null);     // user | {} (new) | null
   const [toggling, setToggling] = useState(null);
-  const [resetting, setResetting] = useState(null);
+  const [changing, setChanging] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const load = () => {
     setLoading(true);
     getUsers()
-      .then((list) => setUsers(list.map((u) => ({ ...u, id: u.userID }))))
+      .then((list) => setUsers(list.map((u) => ({ ...u, id: u.id }))))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -50,7 +50,7 @@ export default function UsersPage() {
     return users.filter(
       (u) =>
         matchTab(u, tab) &&
-        (!q || u.fullName.toLowerCase().includes(q) || u.userName.toLowerCase().includes(q))
+        (!q || u.userName.toLowerCase().includes(q))
     );
   }, [users, tab, search]);
 
@@ -76,10 +76,10 @@ export default function UsersPage() {
   const handleToggle = () =>
     run(() => toggleUser(toggling.id), () => setToggling(null));
 
-  const handleReset = (password) =>
-    run(() => resetPassword(resetting.id, password), () => setResetting(null));
+  const handleChangePassword = (u) =>
+    run(() => ChangePassword(changing.id, u), () => setChanging(null));
 
-  const isMe = (u) => u.id === me.userID; // check the id field name on your saved user
+  const isMe = (u) => u.id === me.udto.id; // check the id field name on your saved user
 
   const columns = [
     {
@@ -88,8 +88,7 @@ export default function UsersPage() {
       sortable: true,
       render: (r) => (
         <div>
-          <strong>{r.fullName}{isMe(r) && <span className="muted"> (you)</span>}</strong>
-          <div className="mono">{r.userName}</div>
+          <strong>{r.userName}{isMe(r) && <span className="muted"> (you)</span>}</strong>
         </div>
       ),
     },
@@ -105,7 +104,7 @@ export default function UsersPage() {
       render: (r) => (
         <div className="row-actions">
           <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setResetting(r)}>Reset password</Button>
+          <Button size="sm" variant="outline" onClick={() => setChanging(r)}>Reset password</Button>
           {!isMe(r) && (
             <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
               {r.isActive ? "Deactivate" : "Activate"}
@@ -163,16 +162,16 @@ export default function UsersPage() {
       </Modal>
 
       <Modal
-        open={!!resetting}
+        open={!!changing}
         title="Reset password"
-        subtitle={resetting?.fullName}
-        onClose={() => setResetting(null)}
+        subtitle=""
+        onClose={() => setChanging(null)}
       >
-        {resetting && (
+        {changing && (
           <ResetPasswordForm
-            key={resetting.id}
-            onSubmit={handleReset}
-            onCancel={() => setResetting(null)}
+            key={changing.id}
+            onSubmit={handleChangePassword}
+            onCancel={() => setChanging(null)}
             saving={saving}
           />
         )}
@@ -183,8 +182,8 @@ export default function UsersPage() {
         title={toggling?.isActive ? "Deactivate user" : "Activate user"}
         message={
           toggling?.isActive
-            ? `Deactivate "${toggling?.fullName}"? They will be signed out and won't be able to log in.`
-            : `Activate "${toggling?.fullName}" again?`
+            ? `Deactivate "${toggling?.userName}"? They will be signed out and won't be able to log in.`
+            : `Activate "${toggling?.userName}" again?`
         }
         confirmText={toggling?.isActive ? "Deactivate" : "Activate"}
         confirmVariant={toggling?.isActive ? "danger" : "primary"}
