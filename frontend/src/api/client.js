@@ -43,6 +43,7 @@ export async function refreshTokens() {
       console.error("Refresh token failed:", res.status, await res.text());
       throw new Error("Refresh token failed");
     }
+    console.log("reresh succeed");
 
     const data = await res.json();
     tokenStore.set(data.accessToken, data.refreshToken);

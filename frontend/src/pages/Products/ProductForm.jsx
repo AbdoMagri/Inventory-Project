@@ -22,7 +22,6 @@ export default function ProductForm({ product, onSubmit, onCancel, saving }) {
 
 
 useEffect(() => {
-  console.log("useEffect executed");
     getCategories(true)
     .then((res) => {
       setCategories(res);

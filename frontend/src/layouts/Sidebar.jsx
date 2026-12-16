@@ -27,7 +27,7 @@ export default function Sidebar() {
       <div className="workspace">
         <span className="workspace-icon">⌂</span>
         <div>
-          <div className="workspace-name">{user.accountName}</div>
+          <div className="workspace-name">{user.udto.accountName}</div>
           <div className="workspace-sub">{user.role}</div>
         </div>
       </div>

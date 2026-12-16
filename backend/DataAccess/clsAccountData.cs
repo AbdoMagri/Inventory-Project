@@ -25,7 +25,7 @@ namespace InventoryDB_DataAccess
                 Name = name;  ImagePath = imagePath;
             }
             public string Name { get; set; }
-            public string ImagePath { get; set; }
+            public string? ImagePath { get; set; }
         }
         public static bool GetAccountInfoByID(int AccountID, ref string Name, ref DateTime CreatedAt, ref string ImagePath)
         {

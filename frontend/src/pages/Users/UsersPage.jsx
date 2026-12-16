@@ -9,7 +9,7 @@ import Modal from "../../components/Modal";
 import Badge from "../../components/Badge";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import UserForm from "./UserForm";
-import ResetPasswordForm from "./ResetPasswordForm";
+import ChangePasswordForm from "./ChangePasswordForm";
 import "../Products/products.css";
 import "./users.css";
 
@@ -104,7 +104,7 @@ export default function UsersPage() {
       render: (r) => (
         <div className="row-actions">
           <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setChanging(r)}>Reset password</Button>
+          <Button size="sm" variant="outline" onClick={() => setChanging(r)}>Change password</Button>
           {!isMe(r) && (
             <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
               {r.isActive ? "Deactivate" : "Activate"}
@@ -163,12 +163,12 @@ export default function UsersPage() {
 
       <Modal
         open={!!changing}
-        title="Reset password"
+        title="Change password"
         subtitle=""
         onClose={() => setChanging(null)}
       >
         {changing && (
-          <ResetPasswordForm
+          <ChangePasswordForm
             key={changing.id}
             onSubmit={handleChangePassword}
             onCancel={() => setChanging(null)}

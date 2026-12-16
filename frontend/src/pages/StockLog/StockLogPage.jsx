@@ -31,9 +31,6 @@ export default function StockLogPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    console.log(logs);
-  },[logs]);
 
   const typeOptions = useMemo(
     () => [...new Set(logs.map((l) => l.movementType))].map((t) => ({ id: t, name: t })),

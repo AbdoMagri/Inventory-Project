@@ -2,7 +2,7 @@ import { useState } from "react";
 import Input from "../../components/Input";
 import Button from "../../components/Button";
 
-export default function ResetPasswordForm({ onSubmit, onCancel, saving }) {
+export default function ChangePasswordForm({ onSubmit, onCancel, saving }) {
   const [oldPassword, setOldPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");

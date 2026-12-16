@@ -5,7 +5,6 @@ import MainLayout from "../layouts/MainLayout";
 import ProductsPage from "../pages/Products/ProductsPage";
 import CategoriesPage from "../pages/Categories/CategoriesPage";
 import UnitsPage from "../pages/Units/UnitsPage";
-import ComingSoon from "../components/ComingSoon";
 import SuppliersPage from "../pages/Suppliers/SuppliersPage";
 import CustomersPage from "../pages/Customers/CustomersPage";
 import PurchasesPage from "../pages/Purchases/PurchasesPage";
@@ -15,6 +14,7 @@ import NewSalePage from "../pages/Sales/NewSalePage";
 import StockLogPage from "../pages/StockLog/StockLogPage";
 import DashboardPage from "../pages/Dashboard/DashboardPage";
 import UsersPage from "../pages/Users/UsersPage";
+import SettingsPage from "../pages/Settings/SettingsPage";
 
 export default function AppRoutes() {
   return (
@@ -47,7 +47,7 @@ export default function AppRoutes() {
   <ProtectedRoute permission="ManageCustomers"><CustomersPage /></ProtectedRoute>
 } />
 <Route path="settings" element={
-  <ProtectedRoute permission="EditAccount"><ComingSoon title="Settings" /></ProtectedRoute>
+  <ProtectedRoute permission="EditAccount"><SettingsPage /></ProtectedRoute>
 } />
 <Route path="purchases" element={
   <ProtectedRoute permission={["ViewPurchases", "MakePurchase"]}><PurchasesPage /></ProtectedRoute>

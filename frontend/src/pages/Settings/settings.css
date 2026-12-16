@@ -1,0 +1,12 @@
+.settings-wrap { max-width: 100%; }
+.settings-form { padding: 0 18px 18px; }
+.settings-actions { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+
+.form-success {
+  margin-bottom: var(--space-3);
+  padding: 9px 12px;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}

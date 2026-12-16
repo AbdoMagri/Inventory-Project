@@ -50,6 +50,19 @@ export function AuthProvider({ children }) {
     initializeAuth();
   }, []);
 
+  const updateUser = (patch) => {
+  const next = {
+    ...user,
+    udto: {
+      ...user.udto,
+      ...patch,
+    },
+  };
+
+  setUser(next);
+  localStorage.setItem("user", JSON.stringify(next));
+};
+
   const signIn = ({ accessToken, refreshToken, user }) => {
     tokenStore.set(accessToken, refreshToken);
     setUser(user);
@@ -57,7 +70,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signOut, loading }}>
+    <AuthContext.Provider value={{ user, signIn, signOut,updateUser ,loading }}>
       {children}
     </AuthContext.Provider>
   );

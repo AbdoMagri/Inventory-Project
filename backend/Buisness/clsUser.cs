@@ -15,6 +15,10 @@ namespace InventoryDB_Business
         {
             get { return (new clsUserData.UserDTO(this.UserID, this.UserName, this.RoleInfo.Name, this.IsActive)); }
         }
+        public clsUserData.UserDTO ULoginDTO
+        {
+            get { return (new clsUserData.UserDTO(this.UserID, this.UserName, this.RoleInfo.Name,clsAccount.Find(this.AccountID).Name, this.IsActive)); }
+        }
 
         public int UserID { set; get; }
         public int AccountID { set; get; }
@@ -167,9 +171,9 @@ namespace InventoryDB_Business
         //{
         //    return clsUserData.DeleteUser(UserID);
         //}
-        public static bool DeactivateUser(int AccountID, int UserID, int ActingUserID)
+        public static bool ToggleUserActive(int AccountID, int UserID, int ActingUserID)
         {
-            return clsUserData.DeactivateUser(AccountID, UserID, ActingUserID);
+            return clsUserData.ToggleUserActive(AccountID, UserID, ActingUserID);
         }
 
         public static bool isUserExist(int UserID)

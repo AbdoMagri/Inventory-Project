@@ -2,6 +2,7 @@
 using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using StackExchange.Redis;
 using System.Security.Claims;
 using static InventoryDB_Business.clsPermissions;
@@ -145,6 +146,7 @@ namespace InventoryAPI.Controllers
         //    }
         //}
         [HttpGet]
+        [EnableRateLimiting("DashboardLimiter")]
         public IActionResult Get()
         {
             clsUser user = clsUser.FindByUserID(UserID);

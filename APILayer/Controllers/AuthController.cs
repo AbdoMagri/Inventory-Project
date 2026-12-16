@@ -637,7 +637,7 @@ namespace userApi.Controllers
 
                 User = new
                 {
-                    user.UDTO,
+                    UDTO = user.ULoginDTO,
                     permissions =
                         clsPermissions.GetPermissions(user.RoleID)
                 }

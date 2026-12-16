@@ -13,7 +13,7 @@ namespace InventoryAPI.Controllers
     [Authorize]
     [Route("api/Accounts")]
     [ApiController]
-    public class AccountsController : ControllerBase
+    public class AccountsController : AppControllerBase
     {
         [HttpGet("All", Name = "GetAllAccounts")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -70,21 +70,22 @@ namespace InventoryAPI.Controllers
         //}
 
         [Authorize(Roles = "Admin")]
-        [HttpPut("{id:int}", Name = "UpdateAccount")]
+        [HttpPut( Name = "UpdateAccount")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<clsAccountData.AccountDTO> UpdateAccount(int id, clsAccountData.AccountDTOForUpdate updatedAccount)
+        public ActionResult<clsAccountData.AccountDTO> UpdateAccount( clsAccountData.AccountDTOForUpdate updatedAccount)
         {
-            if (id < 1 || updatedAccount == null || string.IsNullOrWhiteSpace(updatedAccount.Name))
+            if (AccountID < 1 || updatedAccount == null || string.IsNullOrWhiteSpace(updatedAccount.Name))
                 return BadRequest("Invalid Account Data.");
 
-            clsAccount Account = clsAccount.Find(id);
+            clsAccount Account = clsAccount.Find(AccountID);
             if (Account == null)
                 return NotFound("Account Not Found");
 
             Account.Name = updatedAccount.Name;
-            Account.ImagePath = updatedAccount.ImagePath;
+            if (updatedAccount.ImagePath != null)
+                Account.ImagePath = updatedAccount.ImagePath;
 
             if (!Account.Save())
                 return BadRequest("Failed to update the account.");

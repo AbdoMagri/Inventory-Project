@@ -28,7 +28,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using StackExchange.Redis;
+using System.Net.NetworkInformation;
 using System.Text;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 
 
@@ -71,6 +73,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+    // login: by IP only, nobody is logged in yet
     options.AddPolicy("AuthLimiter", httpContext =>
     {
         var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -79,7 +82,56 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: ip,
             factory: _ => new FixedWindowRateLimiterOptions
             {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+
+    // change password
+    options.AddPolicy("PasswordLimiter", httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var key = httpContext.User.FindFirst("UserID")?.Value ?? ip;
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "password:" + key,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
                 PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+
+    // dashboard (it fires several queries per load)
+    options.AddPolicy("DashboardLimiter", httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var key = httpContext.User.FindFirst("UserID")?.Value ?? ip;
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: "dashboard:" + key,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+
+    // default for every other endpoint: GET = 300/min, POST/PUT/PATCH/DELETE = 60/min
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var key = httpContext.User.FindFirst("UserID")?.Value ?? ip;
+        bool isRead = HttpMethods.IsGet(httpContext.Request.Method);
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: (isRead ? "read:" : "write:") + key,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isRead ? 100 : 60,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             });

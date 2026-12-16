@@ -3,9 +3,10 @@ using InventoryDB_DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.SqlClient;
-using System.Threading.Tasks;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace InventoryAPI.Controllers
 {
@@ -14,8 +15,18 @@ namespace InventoryAPI.Controllers
     [ApiController]
     public class UsersController : AppControllerBase
     {
+    public class NewUserDTO
+    {
+        public clsUserData.UserDTO User { get; set; }
+        public string Password { get; set; }
+    }
+        public class ChangePasswordDTO
+        {
+            public string OldPassword { get; set; }
+            public string NewPassword { get; set; }
+        }
         [Authorize(Roles = "Admin")]
-        [HttpGet("All", Name ="GetAllUsers")]
+        [HttpGet("All", Name = "GetAllUsers")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<IEnumerable<clsUserData.UserDTO>> GetAllUsers()
@@ -32,7 +43,7 @@ namespace InventoryAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<clsUserData.UserDTO>> GetUserById( int id, [FromServices] IAuthorizationService authorizationService)
+        public async Task<ActionResult<clsUserData.UserDTO>> GetUserById(int id, [FromServices] IAuthorizationService authorizationService)
         {
             if (id < 1)
             {
@@ -40,7 +51,7 @@ namespace InventoryAPI.Controllers
             }
             clsUser UserD = clsUser.FindByUserID(id);
 
-            if (UserD == null ) {
+            if (UserD == null) {
                 return NotFound($"User with ID {id} not found.");
             }
 
@@ -64,23 +75,23 @@ namespace InventoryAPI.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpPost(Name ="AddUser")]
+        [HttpPost(Name = "AddUser")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public ActionResult<clsUserData.UserDTO> AddUser(clsUserData.UserDTO newUserDTO,int AccountID, string Password)
+        public ActionResult<clsUserData.UserDTO> AddUser(NewUserDTO DTO)
         {
-            if (newUserDTO == null || string.IsNullOrEmpty(newUserDTO.UserName) || string.IsNullOrEmpty(newUserDTO.RoleName)) {
+            if (DTO == null || string.IsNullOrEmpty(DTO.User.UserName) || string.IsNullOrEmpty(DTO.User.RoleName)) {
                 return BadRequest("Invalid User Data");
             }
-            if (clsUser.isUserExist(newUserDTO.UserName))
+            if (clsUser.isUserExist(DTO.User.UserName))
                 return BadRequest("Username already exists");
 
-            clsUser User = new clsUser(new clsUserData.UserDTO(newUserDTO.Id, newUserDTO.UserName, newUserDTO.RoleName, newUserDTO.IsActive), AccountID, Password);
+            clsUser User = new clsUser(new clsUserData.UserDTO(DTO.User.Id, DTO.User.UserName, DTO.User.RoleName, DTO.User.IsActive), AccountID, DTO.Password);
             User.Save();
 
-            newUserDTO.Id = User.UserID;
+            DTO.User.Id = User.UserID;
 
-            return CreatedAtRoute("GetUserById", new {AccountID ,id = newUserDTO.Id}, newUserDTO);
+            return CreatedAtRoute("GetUserById", new {AccountID ,id = DTO.User.Id}, DTO.User);
         }
 
         
@@ -123,18 +134,19 @@ namespace InventoryAPI.Controllers
 
         
         [HttpPatch("{id:int}", Name = "ChangePassword")]
+        [EnableRateLimiting("PasswordLimiter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> ChangeUserPassword(
-            int id,string OldPassword, [FromBody] string NewPassword, [FromServices] IAuthorizationService authorizationService)
+            int id, [FromBody] ChangePasswordDTO DTO, [FromServices] IAuthorizationService authorizationService)
         {
             if (id <= 0)
             {
                 return BadRequest("Invalid user ID.");
             }
 
-            if (string.IsNullOrWhiteSpace(NewPassword))
+            if (string.IsNullOrWhiteSpace(DTO.NewPassword))
             {
                 return BadRequest("Password cannot be empty.");
             }
@@ -152,65 +164,69 @@ namespace InventoryAPI.Controllers
             if (!authResult.Succeeded)
                 return Forbid();
 
-            NewPassword = NewPassword.Trim();
+            DTO.NewPassword = DTO.NewPassword.Trim();
 
-            if (NewPassword.Length < 8)
+            if (DTO.NewPassword.Length < 8)
             {
-                return BadRequest("Password must be at least 8 characters long.");
+                return BadRequest(new { message = "Password must be at least 8 characters long." });
             }
 
-            if (NewPassword.Length > 20)
+            if (DTO.NewPassword.Length > 20)
             {
-                return BadRequest("Password cannot exceed 20 characters.");
+                return BadRequest(new { message = "Password cannot exceed 20 characters." });
             }
 
             clsUser user = clsUser.FindByUserID(id);
 
             if (user == null)
             {
-                return NotFound("User not found.");
+                return NotFound(new { message = "User not found." });
             }
 
-            if (!user.VerifyPassword(OldPassword))
+            if (!user.VerifyPassword(DTO.OldPassword))
             {
-                return BadRequest("password incorrect");
+                return BadRequest(new { message = "Password incorrect." });
             }
 
-            if (!user.ChangePassword(NewPassword))
+            if (!user.ChangePassword(DTO.NewPassword))
             {
-                return BadRequest("Failed to change the password.");
+                return BadRequest(new { message = "Failed to change the password." });
             }
 
-            return Ok("Password changed successfully.");
+            return Ok(new { message = "Password changed successfully." });
         }
         [Authorize(Roles = "Admin")]
-        [HttpPatch("{AccountID:int}/{id:int}/Deactivate", Name = "DeactivateUser")]
+        [HttpPatch("{id:int}/toggle", Name = "ToggleUserActive")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public ActionResult DeactivateUser(int AccountID, int id, [FromQuery] int actingUserID)
+        public ActionResult ToggleUserActive( int id)
         {
-            
-            if (id < 1 || AccountID < 1 || actingUserID < 1)
+
+            if (id < 1)
                 return BadRequest("Invalid user data.");
+
+            // Both come from the token, never from the request
+            int AccountID = int.Parse(User.FindFirstValue("AccountID")!);
+            int ActingUserID = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             try
             {
-                clsUser.DeactivateUser(AccountID, id, actingUserID);
-                return Ok("User has been deactivated.");
+                bool isActive = clsUser.ToggleUserActive(AccountID, id, ActingUserID);
+                return Ok(new { id, isActive });
             }
             catch (SqlException ex) when (ex.Number == 50051)
             {
                 return NotFound(ex.Message);
             }
-            catch (SqlException ex) when (ex.Number >= 50052 && ex.Number <= 50054)
+            catch (SqlException ex) when (ex.Number == 50053 || ex.Number == 50054)
             {
-                return Conflict(ex.Message);
+                return Conflict(ex.Message);   // yourself / last Admin
             }
             catch (Exception)
             {
-                return StatusCode(500, "Could not deactivate user.");
+                return StatusCode(500, "Could not update user.");
             }
         }
 

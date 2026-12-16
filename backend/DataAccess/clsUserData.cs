@@ -13,11 +13,18 @@ namespace InventoryDB_DataAccess
                 this.UserName = username;
                 this.RoleName = roleName;
                 this.IsActive = isActive;
-               
+            }
+            public UserDTO(int id, string username,string roleName,string acocuntName, bool isActive) { 
+                this.Id = id;
+                this.UserName = username;
+                this.RoleName = roleName;
+                this.AccountName = acocuntName;
+                this.IsActive = isActive;
             }
             public int Id { get; set; }
             public string UserName { get; set; }
             public string RoleName { get; set; }
+            public string? AccountName { get; set; }
             public bool IsActive { get; set; }
         }
         public static bool GetUserInfoByUserID(int UserID, ref int AccountID, ref int RoleID,
@@ -191,10 +198,10 @@ namespace InventoryDB_DataAccess
         //    finally { connection.Close(); }
         //    return (rowsAffected > 0);
         //}
-        public static bool DeactivateUser(int AccountID, int UserID, int ActingUserID)
+        public static bool ToggleUserActive(int AccountID, int UserID, int ActingUserID)
         {
             using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
-            using (SqlCommand command = new SqlCommand("sp_DeactivateUser", connection))
+            using (SqlCommand command = new SqlCommand("sp_ToggleUserActive", connection))
             {
                 command.CommandType = CommandType.StoredProcedure;
 
