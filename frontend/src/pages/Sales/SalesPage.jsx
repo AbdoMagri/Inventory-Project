@@ -38,7 +38,7 @@ export default function SalesPage() {
       sales.filter((p) => {
         const day = p.saleDate?.slice(0, 10);
         return (
-          (p.customerName ?? "").toLowerCase().includes(search.toLowerCase()) &&
+          ((p.customerName ?? "").toLowerCase().includes(search.toLowerCase()) || (p.userName ?? "").toLowerCase().includes(search.toLowerCase())) &&
           (!from || day >= from) &&
           (!to || day <= to)
         );

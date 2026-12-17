@@ -33,7 +33,7 @@ namespace InventoryDB_Business
             this.AccountID = DTO.AccountID;
             this.Name = DTO.Name;
             this.Phone = DTO.Phone;
-            Mode = enMode.Update;
+            Mode = enMode.AddNew;
         }
         private clsCustomer(int CustomerID, int AccountID, string Name, string Phone, bool IsActive)
         {

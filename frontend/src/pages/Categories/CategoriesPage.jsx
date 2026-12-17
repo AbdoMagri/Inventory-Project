@@ -20,14 +20,16 @@ export default function CategoriesPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
-  const [editing, setEditing] = useState(null);   // category | {} (new) | null
+  const [editing, setEditing] = useState(null); // category | {} (new) | null
   const [toggling, setToggling] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const load = () => {
     setLoading(true);
     getCategories()
-      .then((list) => setCategories(list.map((c) => ({ ...c, id: c.categoryID }))))
+      .then((list) =>
+        setCategories(list.map((c) => ({ ...c, id: c.categoryID }))),
+      )
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
@@ -35,10 +37,12 @@ export default function CategoriesPage() {
   useEffect(() => load, []);
 
   const visible = useMemo(
-    () => categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),
-    [categories, search]
+    () =>
+      categories.filter((c) =>
+        c.name.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [categories, search],
   );
-
 
   const handleSave = async (data) => {
     setSaving(true);
@@ -65,14 +69,23 @@ export default function CategoriesPage() {
   };
 
   const columns = [
-    { key: "name", title: "Category", sortable: true, render: (r) => <strong>{r.name}</strong> },
+    {
+      key: "name",
+      title: "Category",
+      sortable: true,
+      render: (r) => <strong>{r.name}</strong>,
+    },
     {
       key: "actions",
       title: "",
       render: (r) => (
         <div className="row-actions">
-          <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>{r.isActive ? "Deactivate" : "Activate"}</Button>
+          <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+            Edit
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
+            {r.isActive ? "Deactivate" : "Activate"}
+          </Button>
         </div>
       ),
     },
@@ -84,9 +97,13 @@ export default function CategoriesPage() {
         <div>
           <div className="eyebrow">Manage / Categories</div>
           <h1>Categories</h1>
-          <p className="page-subtitle">Group your products so they're easier to find.</p>
+          <p className="page-subtitle">
+            Group your products so they're easier to find.
+          </p>
         </div>
-        <Button icon="+" onClick={() => setEditing({})}>Add category</Button>
+        <Button icon="+" onClick={() => setEditing({})}>
+          Add category
+        </Button>
       </div>
 
       <Card title="All categories" subtitle={`${categories.length} total`}>
@@ -102,7 +119,11 @@ export default function CategoriesPage() {
           </div>
         </div>
 
-        {error && <div className="login-error" style={{ margin: 16 }}>{error}</div>}
+        {error && (
+          <div className="login-error" style={{ margin: 16 }}>
+            {error}
+          </div>
+        )}
 
         <Table
           columns={columns}
@@ -119,7 +140,7 @@ export default function CategoriesPage() {
         {editing && (
           <CategoryForm
             key={editing.id ?? "new"}
-            category={editing.id ? editing : null}
+            Category={editing.id ? editing : null}
             onSubmit={handleSave}
             onCancel={() => setEditing(null)}
             saving={saving}

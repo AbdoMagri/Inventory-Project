@@ -47,6 +47,7 @@ namespace InventoryDB_DataAccess
         public static int AddNewCustomer(int AccountID, string Name, string Phone, bool IsActive)
         {
             int CustomerID = -1;
+            IsActive = true;
             SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString);
             string query = @"INSERT INTO Customers (AccountID, Name, Phone, IsActive) VALUES (@AccountID, @Name, @Phone, @IsActive);
                              SELECT SCOPE_IDENTITY();";

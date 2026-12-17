@@ -39,10 +39,11 @@ namespace InventoryAPI.Controllers
         [HttpPost(Name = "AddCustomer")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public ActionResult<clsCustomerData.CustomerDTO> AddCustomer(clsCustomerData.CustomerDTO newCustomerDTO, int AccountID)
+        public ActionResult<clsCustomerData.CustomerDTO> AddCustomer(clsCustomerData.CustomerDTO newCustomerDTO)
         {
             if (newCustomerDTO == null || string.IsNullOrWhiteSpace(newCustomerDTO.Name))
                 return BadRequest("Invalid Customer Data");
+            newCustomerDTO.AccountID = AccountID;
 
             clsCustomer Customer = new clsCustomer(newCustomerDTO);
             if (!Customer.Save())

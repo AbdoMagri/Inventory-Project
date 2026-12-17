@@ -25,7 +25,7 @@ namespace InventoryAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<clsSupplierData.SupplierDTO> GetSupplierById(int id, int AccountID)
+        public ActionResult<clsSupplierData.SupplierDTO> GetSupplierById(int id)
         {
             if (id < 1)
                 return BadRequest($"Not accepted ID {id}");
@@ -40,7 +40,7 @@ namespace InventoryAPI.Controllers
         [HttpPost(Name = "AddSupplier")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public ActionResult<clsSupplierData.SupplierDTO> AddSupplier(clsSupplierData.SupplierDTO newSupplierDTO, int AccountID)
+        public ActionResult<clsSupplierData.SupplierDTO> AddSupplier(clsSupplierData.SupplierDTO newSupplierDTO)
         {
             if (!clsAccount.isAccountExist(AccountID))
             {
@@ -58,11 +58,11 @@ namespace InventoryAPI.Controllers
             return CreatedAtRoute("GetSupplierByID", new { id = newSupplierDTO.SupplierID, newSupplierDTO.AccountID }, newSupplierDTO);
         }
 
-        [HttpPut("{id:int}/{AccountID:int}", Name = "UpdateSupplier")]
+        [HttpPut("{id:int}", Name = "UpdateSupplier")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public ActionResult<clsSupplierData.SupplierDTO> UpdateSupplier(int id, int AccountID, clsSupplierData.SupplierDTO updatedSupplier)
+        public ActionResult<clsSupplierData.SupplierDTO> UpdateSupplier(int id, clsSupplierData.SupplierDTO updatedSupplier)
         {
             if (id < 1 || updatedSupplier == null || string.IsNullOrWhiteSpace(updatedSupplier.Name))
                 return BadRequest("Invalid Supplier Data.");

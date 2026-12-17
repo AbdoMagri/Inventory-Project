@@ -63,6 +63,7 @@ Type = OwnershipType.Account
                 return Conflict("Category already exists.");
 
             clsCategory Category = new clsCategory(newCategoryDTO);
+            Category.AccountID = AccountID;
             if (!Category.Save())
                 return BadRequest("Failed to save the category.");
 

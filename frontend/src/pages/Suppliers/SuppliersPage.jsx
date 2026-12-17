@@ -12,6 +12,7 @@ import Input from "../../components/Input";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import SupplierForm from "./SupplierForm";
+import Badge from "../../components/Badge";
 import "../Products/products.css";
 
 export default function SuppliersPage() {
@@ -19,6 +20,7 @@ export default function SuppliersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("all");
 
   const [editing, setEditing] = useState(null);   // Supplier | {} (new) | null
   const [toggling, setToggling] = useState(null);
@@ -34,10 +36,24 @@ export default function SuppliersPage() {
 
   useEffect(() => load, []);
 
-  const visible = useMemo(
-    () => Suppliers.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),
-    [Suppliers, search]
-  );
+
+  const tabs = [
+  { key: "all", label: "All suppliers" },
+  { key: "active", label: "Active" },
+  { key: "inactive", label: "Inactive" },
+];
+
+const matchTab = (c, tab) =>
+  tab === "all" || (tab === "active" ? c.isActive : !c.isActive);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return Suppliers.filter(
+      (u) =>
+        matchTab(u, tab) &&
+        (!q || u.userName.toLowerCase().includes(q))
+    );
+  }, [Suppliers, tab, search]);
 
 
   const handleSave = async (data) => {
@@ -65,18 +81,26 @@ export default function SuppliersPage() {
   };
 
   const columns = [
-    { key: "name", title: "Supplier", sortable: true, render: (r) => <strong>{r.name}</strong> },
-    {
-      key: "actions",
-      title: "",
-      render: (r) => (
-        <div className="row-actions">
-          <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>{r.isActive? "Deactivate": "Activate"}</Button>
-        </div>
-      ),
-    },
-  ];
+  { key: "name", title: "Customer", sortable: true, render: (r) => <strong>{r.name}</strong> },
+  { key: "phone", title: "Phone", render: (r) => r.phone || "—" },
+  {
+    key: "isActive",
+    title: "Status",
+    render: (r) => <Badge type={r.isActive ? "ok" : "bad"}>{r.isActive ? "Active" : "Inactive"}</Badge>,
+  },
+  {
+    key: "actions",
+    title: "",
+    render: (r) => (
+      <div className="row-actions">
+        <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
+        <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
+          {r.isActive ? "Deactivate" : "Activate"}
+        </Button>
+      </div>
+    ),
+  },
+];
 
   return (
     <div className="page">
@@ -91,6 +115,20 @@ export default function SuppliersPage() {
 
       <Card title="All Suppliers" subtitle={`${Suppliers.length} total`}>
         <div className="toolbar">
+          <div className="tabs">
+  {tabs.map((t) => (
+    <button
+      key={t.key}
+      className={tab === t.key ? "tab-link active" : "tab-link"}
+      onClick={() => setTab(t.key)}
+    >
+      {t.label}{" "}
+      <span className="tab-count">
+        {Suppliers.filter((c) => matchTab(c, t.key)).length}
+      </span>
+    </button>
+  ))}
+</div>
           <div />
           <div className="toolbar-search">
             <Input

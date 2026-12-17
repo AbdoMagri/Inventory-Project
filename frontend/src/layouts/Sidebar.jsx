@@ -57,13 +57,13 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-bottom">
-        <NavLink
+        {user.permissions?.includes("EditAccount") && (<NavLink
           to="/settings"
           className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
         >
           <span className="nav-icon">⚙</span>
           Settings
-        </NavLink>
+        </NavLink>)}
 
         <div className="user-block">
           <span className="avatar">{initials}</span>

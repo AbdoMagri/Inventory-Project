@@ -31,7 +31,7 @@ namespace InventoryDB_Business
             this.CategoryID = DTO.CategoryID;
             
             this.Name = DTO.Name;
-            Mode = enMode.Update;
+            Mode = enMode.AddNew;
         }
         private clsCategory(int CategoryID, int AccountID, string Name, bool isActive)
         {
