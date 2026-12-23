@@ -15,11 +15,13 @@ import StockLogPage from "../pages/StockLog/StockLogPage";
 import DashboardPage from "../pages/Dashboard/DashboardPage";
 import UsersPage from "../pages/Users/UsersPage";
 import SettingsPage from "../pages/Settings/SettingsPage";
+import LandingPage from "../pages/Landing/LandingPage";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+  <Route path="/" element={<LandingPage />} />
+  <Route path="/login" element={<LoginPage />} />
 
       <Route
         path="/"
