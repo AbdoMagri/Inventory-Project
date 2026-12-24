@@ -15,13 +15,11 @@ import StockLogPage from "../pages/StockLog/StockLogPage";
 import DashboardPage from "../pages/Dashboard/DashboardPage";
 import UsersPage from "../pages/Users/UsersPage";
 import SettingsPage from "../pages/Settings/SettingsPage";
-import LandingPage from "../pages/Landing/LandingPage";
 
 export default function AppRoutes() {
   return (
     <Routes>
-  <Route path="/" element={<LandingPage />} />
-  <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<LoginPage />} />
 
       <Route
         path="/"
@@ -32,43 +30,103 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
-<Route path="dashboard" element={<DashboardPage />} />
-<Route path="products" element={
-  <ProtectedRoute permission="ManageProducts"><ProductsPage /></ProtectedRoute>
-} />
-<Route path="sales" element={
-  <ProtectedRoute permission={["MakeSale", "ViewAllSales"]}><SalesPage /></ProtectedRoute>
-} />
-<Route path="sales/new" element={
-  <ProtectedRoute permission="MakeSale"><NewSalePage /></ProtectedRoute>
-} />
-<Route path="stock-log" element={
-  <ProtectedRoute permission="ViewStockLog"><StockLogPage /></ProtectedRoute>
-} />
-<Route path="customers" element={
-  <ProtectedRoute permission="ManageCustomers"><CustomersPage /></ProtectedRoute>
-} />
-<Route path="settings" element={
-  <ProtectedRoute permission="EditAccount"><SettingsPage /></ProtectedRoute>
-} />
-<Route path="purchases" element={
-  <ProtectedRoute permission={["ViewPurchases", "MakePurchase"]}><PurchasesPage /></ProtectedRoute>
-} />
-<Route path="purchases/new" element={
-  <ProtectedRoute permission="MakePurchase"><NewPurchasePage /></ProtectedRoute>
-} />
-<Route path="categories" element={
-  <ProtectedRoute permission="ManageCategories"><CategoriesPage /></ProtectedRoute>
-} />
-<Route path="units" element={
-  <ProtectedRoute permission="ManageUnites"><UnitsPage /></ProtectedRoute>
-} />
-<Route path="suppliers" element={
-  <ProtectedRoute permission="ManageSuppliers"><SuppliersPage /></ProtectedRoute>
-} />
-<Route path="users" element={
-  <ProtectedRoute permission="ManageUsers"><UsersPage /></ProtectedRoute>
-} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route
+          path="products"
+          element={
+            <ProtectedRoute permission="ManageProducts">
+              <ProductsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sales"
+          element={
+            <ProtectedRoute permission={["MakeSale", "ViewAllSales"]}>
+              <SalesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sales/new"
+          element={
+            <ProtectedRoute permission="MakeSale">
+              <NewSalePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="stock-log"
+          element={
+            <ProtectedRoute permission="ViewStockLog">
+              <StockLogPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="customers"
+          element={
+            <ProtectedRoute permission="ManageCustomers">
+              <CustomersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute permission="EditAccount">
+              <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="purchases"
+          element={
+            <ProtectedRoute permission={["ViewPurchases", "MakePurchase"]}>
+              <PurchasesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="purchases/new"
+          element={
+            <ProtectedRoute permission="MakePurchase">
+              <NewPurchasePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="categories"
+          element={
+            <ProtectedRoute permission="ManageCategories">
+              <CategoriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="units"
+          element={
+            <ProtectedRoute permission="ManageProducts">
+              <UnitsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="suppliers"
+          element={
+            <ProtectedRoute permission="ManageSuppliers">
+              <SuppliersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <ProtectedRoute permission="ManageUsers">
+              <UsersPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,10 +4,10 @@ import Select from "../../components/Select";
 import Button from "../../components/Button";
 
 export const ROLES = [
-  { id: 1, name: "Admin" },
-  { id: 2, name: "Manager" },
-  { id: 3, name: "Cashier" },
-  { id: 4, name: "Storekeeper" },
+  { id: 1007, name: "Admin" },
+  { id: 1008, name: "Manager" },
+  { id: 1009, name: "Cashier" },
+  { id: 1010, name: "Storekeeper" },
 ];
 
 export default function UserForm({ user, onSubmit, onCancel, saving }) {
@@ -44,7 +44,7 @@ export default function UserForm({ user, onSubmit, onCancel, saving }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    let payload ;
+    let payload;
     if (!isEdit) {
       if (form.password.length < 8)
         return setError("Password must be at least 8 characters");
@@ -52,28 +52,23 @@ export default function UserForm({ user, onSubmit, onCancel, saving }) {
       if (form.password !== form.confirm)
         return setError("Passwords do not match");
       payload = {
-         user: {
-           ...form.user,
-           roleName: ROLES.find(
-             (r) => r.id === Number(form.user.roleName)
-           )?.name,
-         },
-         password: form.password,
-       };
-    }
-    else {
+        user: {
+          ...form.user,
+          roleName: ROLES.find((r) => r.id === Number(form.user.roleName))
+            ?.name,
+        },
+        password: form.password,
+      };
+    } else {
       payload = {
-    id: form.user.id,
-    userName: form.user.userName.trim(),
-    roleName: ROLES.find(
-             (r) => r.id === Number(form.user.roleName)
-           )?.name,
-    isActive: form.user.isActive,
-  }
+        id: form.user.id,
+        userName: form.user.userName.trim(),
+        roleName: ROLES.find((r) => r.id === Number(form.user.roleName))?.name,
+        isActive: form.user.isActive,
+      };
     }
 
     setError("");
-
 
     onSubmit(payload);
   };

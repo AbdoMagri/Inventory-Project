@@ -226,7 +226,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-                "https://localhost:7217",
+               "https://localhost:7217",
                 "http://localhost:5215",
                 "http://localhost:5173"
             )

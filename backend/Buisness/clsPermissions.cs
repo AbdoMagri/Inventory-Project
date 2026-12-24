@@ -6,7 +6,7 @@ namespace InventoryDB_Business
 {
     public static class clsPermissions
     {
-        public enum enRole { Admin = 1, Manager = 2, Cashier = 3, Storekeeper = 4 }
+        public enum enRole { Admin = 1007, Manager = 1008, Cashier = 1009, Storekeeper = 1010 }
 
         public enum enPermission
         {
