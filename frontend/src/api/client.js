@@ -1,4 +1,4 @@
-const BASE_URL = "https://localhost:7073/api"; // change to your API port
+const BASE_URL = "http://inventrack.runasp.net/api"; // change to your API port
 
 const ACCESS_KEY = "token";
 const REFRESH_KEY = "refreshToken";

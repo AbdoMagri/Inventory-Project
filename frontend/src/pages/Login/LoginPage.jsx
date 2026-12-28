@@ -59,16 +59,11 @@ export default function LoginPage() {
           password: form.password,
         });
       }
-      let data ;
-      try{
-        data = await login(form.username, form.password);}
-        catch {
-throw new Error("Can't reach the server. Check your connection and try again.");
-        }
-signIn(data);
-navigate("/");
-    } catch (err) {
-      setError(err.message || "Something went wrong");
+      const data = await login(form.username, form.password);
+  signIn(data);
+  navigate("/dashboard");
+} catch (err) {
+  setError(err.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
