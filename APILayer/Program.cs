@@ -226,7 +226,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-               "https://inventrac-k.netlify.app"
+               "https://inventory-project.magriabderraouf.workers.dev"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
