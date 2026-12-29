@@ -41,7 +41,7 @@ export default function UsersPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() =>{ load}, []);
+  useEffect(() => load(), []);
 
   const matchTab = (u, t) => t === "all" || (t === "active" ? u.isActive : !u.isActive);
 

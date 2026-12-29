@@ -62,7 +62,7 @@ export default function ProductsPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() =>{ load}, []);
+  useEffect(() => load(), []);
 
   const visible = useMemo(
     () =>

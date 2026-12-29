@@ -22,35 +22,35 @@ export default function CustomersPage() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("all");
 
-  const [editing, setEditing] = useState(null);   // Customer | {} (new) | null
+  const [editing, setEditing] = useState(null); // Customer | {} (new) | null
   const [toggling, setToggling] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const load = () => {
     setLoading(true);
     getCustomers()
-      .then((list) => setCustomers(list.map((c) => ({ ...c, id: c.customerID }))))
+      .then((list) =>
+        setCustomers(list.map((c) => ({ ...c, id: c.customerID }))),
+      )
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   };
 
   const tabs = [
-  { key: "all", label: "All customers" },
-  { key: "active", label: "Active" },
-  { key: "inactive", label: "Inactive" },
-];
+    { key: "all", label: "All customers" },
+    { key: "active", label: "Active" },
+    { key: "inactive", label: "Inactive" },
+  ];
 
-const matchTab = (c, tab) =>
-  tab === "all" || (tab === "active" ? c.isActive : !c.isActive);
+  const matchTab = (c, tab) =>
+    tab === "all" || (tab === "active" ? c.isActive : !c.isActive);
 
-  useEffect(() =>{ load}, []);
+  useEffect(() => load(), []);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return Customers.filter(
-      (u) =>
-        matchTab(u, tab) &&
-        (!q || u.userName.toLowerCase().includes(q))
+      (u) => matchTab(u, tab) && (!q || u.userName.toLowerCase().includes(q)),
     );
   }, [Customers, tab, search]);
 
@@ -58,9 +58,8 @@ const matchTab = (c, tab) =>
     setSaving(true);
     try {
       if (editing.customerID) await updateCustomer(editing.customerID, data);
-      
       else await addCustomer(data);
-      
+
       setEditing(null);
       load();
     } catch (e) {
@@ -69,7 +68,6 @@ const matchTab = (c, tab) =>
       setSaving(false);
     }
   };
-
 
   const handleToggle = async () => {
     try {
@@ -82,26 +80,37 @@ const matchTab = (c, tab) =>
   };
 
   const columns = [
-  { key: "name", title: "Customer", sortable: true, render: (r) => <strong>{r.name}</strong> },
-  { key: "phone", title: "Phone", render: (r) => r.phone || "—" },
-  {
-    key: "isActive",
-    title: "Status",
-    render: (r) => <Badge type={r.isActive ? "ok" : "bad"}>{r.isActive ? "Active" : "Inactive"}</Badge>,
-  },
-  {
-    key: "actions",
-    title: "",
-    render: (r) => (
-      <div className="row-actions">
-        <Button size="sm" variant="outline" onClick={() => setEditing(r)}>Edit</Button>
-        <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
-          {r.isActive ? "Deactivate" : "Activate"}
-        </Button>
-      </div>
-    ),
-  },
-];
+    {
+      key: "name",
+      title: "Customer",
+      sortable: true,
+      render: (r) => <strong>{r.name}</strong>,
+    },
+    { key: "phone", title: "Phone", render: (r) => r.phone || "—" },
+    {
+      key: "isActive",
+      title: "Status",
+      render: (r) => (
+        <Badge type={r.isActive ? "ok" : "bad"}>
+          {r.isActive ? "Active" : "Inactive"}
+        </Badge>
+      ),
+    },
+    {
+      key: "actions",
+      title: "",
+      render: (r) => (
+        <div className="row-actions">
+          <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+            Edit
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setToggling(r)}>
+            {r.isActive ? "Deactivate" : "Activate"}
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="page">
@@ -109,27 +118,31 @@ const matchTab = (c, tab) =>
         <div>
           <div className="eyebrow">Manage / Customers</div>
           <h1>Customers</h1>
-          <p className="page-subtitle">Group your products so they're easier to find.</p>
+          <p className="page-subtitle">
+            Group your products so they're easier to find.
+          </p>
         </div>
-        <Button icon="+" onClick={() => setEditing({})}>Add Customer</Button>
+        <Button icon="+" onClick={() => setEditing({})}>
+          Add Customer
+        </Button>
       </div>
 
       <Card title="All Customers" subtitle={`${Customers.length} total`}>
         <div className="toolbar">
           <div className="tabs">
-  {tabs.map((t) => (
-    <button
-      key={t.key}
-      className={tab === t.key ? "tab-link active" : "tab-link"}
-      onClick={() => setTab(t.key)}
-    >
-      {t.label}{" "}
-      <span className="tab-count">
-        {Customers.filter((c) => matchTab(c, t.key)).length}
-      </span>
-    </button>
-  ))}
-</div>
+            {tabs.map((t) => (
+              <button
+                key={t.key}
+                className={tab === t.key ? "tab-link active" : "tab-link"}
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}{" "}
+                <span className="tab-count">
+                  {Customers.filter((c) => matchTab(c, t.key)).length}
+                </span>
+              </button>
+            ))}
+          </div>
           <div />
           <div className="toolbar-search">
             <Input
@@ -140,11 +153,12 @@ const matchTab = (c, tab) =>
             />
           </div>
         </div>
-        
 
-        {error && <div className="login-error" style={{ margin: 16 }}>{error}</div>}
-
-
+        {error && (
+          <div className="login-error" style={{ margin: 16 }}>
+            {error}
+          </div>
+        )}
 
         <Table
           columns={columns}
@@ -170,18 +184,18 @@ const matchTab = (c, tab) =>
       </Modal>
 
       <ConfirmDialog
-       open={!!toggling}
-       title={toggling?.isActive ? "Deactivate product" : "Activate product"}
-       message={
-         toggling?.isActive
-           ? `Deactivate "${toggling?.name}"? It won't be available for new sales or purchases.`
-           : `Activate "${toggling?.name}" again?`
-       }
-       confirmText={toggling?.isActive ? "Deactivate" : "Activate"}
-       confirmVariant={toggling?.isActive ? "danger" : "primary"}
-       onConfirm={handleToggle}
-       onCancel={() => setToggling(null)}
-     />
+        open={!!toggling}
+        title={toggling?.isActive ? "Deactivate product" : "Activate product"}
+        message={
+          toggling?.isActive
+            ? `Deactivate "${toggling?.name}"? It won't be available for new sales or purchases.`
+            : `Activate "${toggling?.name}" again?`
+        }
+        confirmText={toggling?.isActive ? "Deactivate" : "Activate"}
+        confirmVariant={toggling?.isActive ? "danger" : "primary"}
+        onConfirm={handleToggle}
+        onCancel={() => setToggling(null)}
+      />
     </div>
   );
 }
