@@ -226,7 +226,8 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-               "https://inventory-project.magriabderraouf.workers.dev"
+               "https://inventory-project.magriabderraouf.workers.dev",
+               "http://localhost:5173"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
