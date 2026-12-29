@@ -1,5 +1,6 @@
 export default function Table({ columns, data, emptyText = "No data" }) {
   return (
+    <div className="table-wrap">
     <table className="table">
       <thead>
         <tr>
@@ -24,5 +25,6 @@ export default function Table({ columns, data, emptyText = "No data" }) {
         )}
       </tbody>
     </table>
+    </div>
   );
 }

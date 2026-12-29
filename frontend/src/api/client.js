@@ -1,4 +1,4 @@
-const BASE_URL = "https://inventrack.runasp.net/api"; 
+const BASE_URL = "https://localhost:7073/api"; 
 
 const ACCESS_KEY = "token";
 const REFRESH_KEY = "refreshToken";

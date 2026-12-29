@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import { Auth } from "../context/AuthContext";
 import { navSections } from "./navItems";
 
-export default function Sidebar() {
+export default function Sidebar({ open }) {
   const { user, signOut } = Auth();
 
   const can = (item) => {
@@ -18,7 +18,7 @@ export default function Sidebar() {
     .toUpperCase();
 
   return (
-    <aside className="sidebar">
+    <aside className={open ? "sidebar open" : "sidebar"}>
       <div className="sidebar-brand">
         <span className="brand-logo">▣</span>
         <span className="brand-name">Inventory</span>

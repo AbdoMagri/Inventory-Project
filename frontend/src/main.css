@@ -217,6 +217,8 @@ input[type="checkbox"] {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap; 
+  gap: var(--space-3);
   margin-bottom: var(--space-5);
 }
 .page-subtitle {
@@ -226,4 +228,14 @@ input[type="checkbox"] {
 
 input {
   outline: none;
+}
+
+
+@media (max-width: 900px) {
+  .page { padding: var(--space-5) var(--space-4); }
+}
+@media (max-width: 700px) {
+  h1 { font-size: 22px; }
+  /* iOS zooms into inputs smaller than 16px */
+  input, select, textarea { font-size: 16px; }
 }

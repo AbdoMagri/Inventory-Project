@@ -9,3 +9,11 @@
 
 .change-pos { color: var(--ok-text); }
 .change-neg { color: var(--bad-text); }
+
+@media (max-width: 900px) {
+  .log-filters { grid-template-columns: 1fr 1fr; padding: 0 var(--space-4); }
+  .log-filters > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .log-filters { grid-template-columns: 1fr; }
+}

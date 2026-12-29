@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { Auth } from "../context/AuthContext";
 
-export default function Topbar() {
+export default function Topbar({ onMenu }) {
   const { pathname } = useLocation();
   const { user } = Auth();
 
@@ -17,10 +17,13 @@ export default function Topbar() {
 
   return (
     <header className="topbar">
+      <div className="topbar-left">
+  <button className="menu-btn" onClick={onMenu} aria-label="Open menu">☰</button>
       <div className="breadcrumb">
         <span className="muted">Workspace</span>
         <span className="muted"> / </span>
         <strong>{title}</strong>
+      </div>
       </div>
       <span className="avatar">{initials}</span>
     </header>

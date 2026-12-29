@@ -50,3 +50,12 @@ textarea.input { resize: vertical; font: inherit; }
   padding: 16px 20px;
   border-top: 1px solid var(--border-color);
 }
+
+@media (max-width: 700px) {
+  .toolbar { flex-direction: column; align-items: stretch; padding: 0 var(--space-4); }
+  .tabs { overflow-x: auto; white-space: nowrap; }
+  .toolbar-search { width: 100%; padding-bottom: var(--space-3); }
+}
+@media (max-width: 480px) {
+  .form-row { grid-template-columns: 1fr; }
+}
