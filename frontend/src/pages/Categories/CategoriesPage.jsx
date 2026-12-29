@@ -34,7 +34,7 @@ export default function CategoriesPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => load, []);
+  useEffect(() =>{ load}, []);
 
   const visible = useMemo(
     () =>

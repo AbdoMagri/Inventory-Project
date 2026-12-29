@@ -32,7 +32,7 @@ export default function UnitsPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => load, []);
+  useEffect(() =>{ load}, []);
 
   const visible = useMemo(
     () => Units.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),

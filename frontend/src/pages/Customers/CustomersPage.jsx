@@ -43,7 +43,7 @@ export default function CustomersPage() {
 const matchTab = (c, tab) =>
   tab === "all" || (tab === "active" ? c.isActive : !c.isActive);
 
-  useEffect(() => load, []);
+  useEffect(() =>{ load}, []);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -34,7 +34,7 @@ export default function SuppliersPage() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => load, []);
+  useEffect(() =>{ load}, []);
 
 
   const tabs = [
